@@ -25,9 +25,26 @@
   </style>
 </defs>
 <rect width="1440" height="960" rx="30" fill="url(#bg)"/>
-<text x="56" y="54" class="eyebrow">EMERGEMERGE · OPEN MARKETPLACE</text>
-<text x="56" y="101" class="headline">从供需发现，到可验证的交易履约</text>
-<text x="56" y="132" class="sub">平台负责连接交易双方；资金托管与争议裁决由独立协议和第三方机制完成。</text>
+<!-- Platform responsibilities -->
+<text x="56" y="42" class="eyebrow">平台分工 · WHO DOES WHAT</text>
+<g filter="url(#shadow)">
+ <rect x="48" y="62" width="416" height="96" rx="18" fill="url(#blue)" stroke="#c7dcfb"/>
+ <rect x="512" y="62" width="416" height="96" rx="18" fill="url(#teal)" stroke="#a7e9dc"/>
+ <rect x="976" y="62" width="416" height="96" rx="18" fill="url(#warm)" stroke="#fed7aa"/>
+</g>
+<g>
+ <rect x="48" y="62" width="8" height="96" rx="4" fill="#2563eb"/>
+ <text x="78" y="101" class="step">emergemerge</text>
+ <text x="78" y="132" class="body">供需发布 · 搜索发现 · 报价沟通 · 站内私信</text>
+
+ <rect x="512" y="62" width="8" height="96" rx="4" fill="#0d9488"/>
+ <text x="542" y="101" class="step">Eravon</text>
+ <text x="542" y="132" class="body">交易订单 · 资金托管 · 按约结算</text>
+
+ <rect x="976" y="62" width="8" height="96" rx="4" fill="#ea580c"/>
+ <text x="1006" y="101" class="step">Galeed</text>
+ <text x="1006" y="132" class="body">争议处理 · 判官 / 行会裁决</text>
+</g>
 
 <!-- Main journey -->
 <text x="56" y="188" class="eyebrow">01 / MATCHING JOURNEY</text>
