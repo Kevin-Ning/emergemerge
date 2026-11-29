@@ -1,10 +1,10 @@
 import { defineCloudflareConfig } from "@opennextjs/cloudflare";
-import r2IncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/r2-incremental-cache";
-import doQueue from "@opennextjs/cloudflare/overrides/queue/do-queue";
-import doShardedTagCache from "@opennextjs/cloudflare/overrides/tag-cache/do-sharded-tag-cache";
+import staticAssetsIncrementalCache from "@opennextjs/cloudflare/overrides/incremental-cache/static-assets-incremental-cache";
 
+// The first release uses build-time static assets for prerendered pages.
+// Dynamic SSR routes and API routes continue to run normally; ISR/on-demand
+// revalidation is intentionally not enabled until shared cache storage is added.
 export default defineCloudflareConfig({
-  incrementalCache: r2IncrementalCache,
-  queue: doQueue,
-  tagCache: doShardedTagCache({ baseShardSize: 12 }),
+  incrementalCache: staticAssetsIncrementalCache,
+  enableCacheInterception: true,
 });
