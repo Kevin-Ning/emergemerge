@@ -9,7 +9,8 @@ type Props = { params: Promise<{ listingId: string }> };
 export default async function EditListingPage({ params }: Props) {
   const { listingId } = await params;
   const session = await getAuth().api.getSession({ headers: await headers() });
-  const items = await repos.listings.listByOwner(session!.user.id);
+  if (!session) redirect("/sign-in");
+  const items = await repos.listings.listByOwner(session.user.id);
   const item = items.find((row) => row.id === listingId);
   if (!item) notFound();
   return (
