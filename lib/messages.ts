@@ -1,7 +1,8 @@
 import { z } from "zod";
 
 export const createConversationSchema = z.object({
-  recipientEmail: z.string().trim().toLowerCase().pipe(z.email()),
+  recipientUsername: z.string().trim().toLowerCase().min(3).max(30).regex(/^[a-z0-9_.]+$/),
+  listingId: z.uuid().optional(),
 });
 
 export const sendMessageSchema = z.object({
