@@ -7,8 +7,9 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
       <header className="border-b">
         <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
           <Link href="/" className="font-semibold tracking-tight">{env.NEXT_PUBLIC_APP_NAME}</Link>
-          <div className="flex items-center gap-4 text-sm sm:gap-6">
-            <Link href="/#protections" className="hidden sm:inline">交易保障</Link>
+          <div className="flex items-center gap-3 text-sm sm:gap-6">
+            <Link href="/listings">供需市场</Link>
+            <Link href="/publish">发布信息</Link>
             <Link href="/messages">站内消息</Link>
             <Link href="/sign-in">登录</Link>
             <Link href="/sign-up" className="rounded-md bg-primary px-3 py-2 text-primary-foreground">注册</Link>
