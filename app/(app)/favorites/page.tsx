@@ -13,16 +13,19 @@ export default async function FavoritesPage() {
   if (!session) redirect("/sign-in");
   const items = await repos.listings.listFavorites(session.user.id);
   return (
-    <div className="mx-auto max-w-5xl px-4 py-10">
-      <h1 className="text-3xl font-bold">我的收藏</h1>
-      <p className="mt-2 text-sm text-muted-foreground">收藏感兴趣的供给与需求，方便之后继续联系。</p>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+      <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">FAVORITES</p>
+      <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+        <h1 className="text-2xl font-bold tracking-tight">我的收藏</h1>
+        <p className="text-xs text-muted-foreground">收藏感兴趣的供给与需求，方便之后继续联系。</p>
+      </div>
       {items.length === 0 ? (
-        <div className="mt-7 rounded-2xl border border-dashed p-12 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed p-12 text-center">
           <p className="font-medium">还没有收藏的信息</p>
           <Button asChild className="mt-5"><Link href="/listings">浏览供需市场</Link></Button>
         </div>
       ) : (
-        <div className="mt-7 grid gap-4 md:grid-cols-2">
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
           {items.map((item) => (
             <article key={item.id} className="rounded-2xl border p-5">
               <span className="text-xs text-muted-foreground">{item.kind === "supply" ? "供应" : "需求"} · {item.category}</span>
