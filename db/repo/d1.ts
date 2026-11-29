@@ -1,7 +1,7 @@
 import { and, count, desc, eq, isNull, like, ne, or } from "drizzle-orm";
 import { db as getDb } from "@/lib/db";
-import { user, subscription, entitlement, stripeEvents, conversation, message, listing, listingFavorite } from "@/db/schema";
-import { sortParticipantIds, type Repos, type UserRepo, type BillingRepo, type EntitlementRepo, type MessageRepo, type ListingRepo } from "./index";
+import { user, subscription, entitlement, stripeEvents, conversation, message, listing, listingFavorite, listingComment } from "@/db/schema";
+import { sortParticipantIds, type Repos, type UserRepo, type BillingRepo, type EntitlementRepo, type MessageRepo, type ListingRepo, type ListingCommentRepo } from "./index";
 
 const users: UserRepo = {
   async findById(id) {
@@ -204,4 +204,31 @@ const listings: ListingRepo = {
   },
 };
 
-export const repos: Repos = { users, billing, entitlements, messages, listings };
+
+const listingComments: ListingCommentRepo = {
+  async listByListing(listingId, limit) {
+    return getDb().select().from(listingComment)
+      .where(eq(listingComment.listingId, listingId))
+      .orderBy(desc(listingComment.createdAt))
+      .limit(limit);
+  },
+  async countForListing(listingId) {
+    const rows = await getDb().select({ value: count() }).from(listingComment)
+      .where(eq(listingComment.listingId, listingId));
+    return rows[0]?.value ?? 0;
+  },
+  async create(input) {
+    const rows = await getDb().insert(listingComment).values({
+      id: crypto.randomUUID(),
+      listingId: input.listingId,
+      userId: input.userId,
+      body: input.body,
+      createdAt: new Date(),
+    }).returning();
+    const row = rows[0];
+    if (!row) throw new Error("Could not create listing comment");
+    return row;
+  },
+};
+
+export const repos: Repos = { users, billing, entitlements, messages, listings, listingComments };
