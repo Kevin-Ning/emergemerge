@@ -23,7 +23,9 @@ export async function GET() {
       id: conversation.id,
       contextTitle: conversation.contextTitle,
       updatedAt: conversation.updatedAt,
-      otherUser: otherUser ? { id: otherUser.id, name: otherUser.name, username: otherUser.username, image: otherUser.image } : null,
+      otherUser: otherUser && !otherUser.deletedAt
+        ? { id: otherUser.id, name: otherUser.name, username: otherUser.username, image: otherUser.image }
+        : null,
       lastMessage: latestMessages[0] ?? null,
       unreadCount,
     };
@@ -39,11 +41,11 @@ export async function POST(request: Request) {
   if (!rate.ok) return NextResponse.json({ error: "操作过于频繁，请稍后再试" }, { status: 429 });
 
   const parsed = createConversationSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "请输入有效的对方注册邮箱" }, { status: 400 });
+  if (!parsed.success) return NextResponse.json({ error: "请输入有效的用户名" }, { status: 400 });
 
-  const recipient = await repos.users.findByEmail(parsed.data.recipientEmail);
+  const recipient = await repos.users.findByUsername(parsed.data.recipientUsername);
   if (!recipient || recipient.deletedAt) {
-    return NextResponse.json({ error: "未找到该邮箱对应的有效用户" }, { status: 404 });
+    return NextResponse.json({ error: "未找到该用户名对应的有效用户" }, { status: 404 });
   }
   if (recipient.id === session.user.id) {
     return NextResponse.json({ error: "不能给自己发送消息" }, { status: 400 });
@@ -53,10 +55,16 @@ export async function POST(request: Request) {
   if (parsed.data.listingId) {
     const listing = await repos.listings.findPublicById(parsed.data.listingId);
     if (!listing) return NextResponse.json({ error: "关联的信息不存在或已关闭" }, { status: 404 });
-    if (listing.ownerId !== recipient.id) return NextResponse.json({ error: "用户名与信息发布者不一致" }, { status: 400 });
+    if (listing.ownerId !== recipient.id) {
+      return NextResponse.json({ error: "用户名与信息发布者不一致" }, { status: 400 });
+    }
     contextTitle = listing.title;
   }
 
-  const conversation = await repos.messages.findOrCreateConversation(session.user.id, recipient.id, contextTitle);
+  const conversation = await repos.messages.findOrCreateConversation(
+    session.user.id,
+    recipient.id,
+    contextTitle,
+  );
   return NextResponse.json({ conversationId: conversation.id }, { status: 201 });
 }
