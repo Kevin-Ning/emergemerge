@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const envSchema = z.object({
   NEXT_PUBLIC_APP_URL: z.url(),
-  NEXT_PUBLIC_APP_NAME: z.string().default("SaaS Template"),
+  NEXT_PUBLIC_APP_NAME: z.string().default("Emergemerge"),
   // Only the exact string "true" enables preview mode (same rule as middleware.ts); z.coerce.boolean() would turn "false" into true.
   NEXT_PUBLIC_IS_PREVIEW: z.string().optional().transform((v) => v === "true"),
 

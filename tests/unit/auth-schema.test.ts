@@ -93,7 +93,7 @@ describe("auth schema", () => {
 
   it("enables the plugins whose tables this test guards", async () => {
     const ctx = await authContext();
-    expect(ctx.options.plugins?.map((p) => p.id)).toEqual(expect.arrayContaining(["passkey", "two-factor", "magic-link"]));
+    expect(ctx.options.plugins?.map((p) => p.id)).toEqual(expect.arrayContaining(["username", "passkey", "two-factor", "magic-link"]));
   });
 
   it("passes Better Auth's own runtime schema check for the configured plugins", async () => {

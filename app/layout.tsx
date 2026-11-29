@@ -4,6 +4,7 @@ import { Analytics } from "@/components/analytics";
 import { ConsentBanner } from "@/components/consent-banner";
 import { OrganizationJsonLd, WebSiteJsonLd } from "@/components/json-ld";
 import { env } from "@/lib/env";
+import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
 const APP_URL = env.NEXT_PUBLIC_APP_URL;
@@ -37,7 +38,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen antialiased">
-        <ThemeProvider attribute="class" defaultTheme="light">
+        <ThemeProvider>
+          <SiteHeader />
           {children}
           <ConsentBanner />
           <Analytics />

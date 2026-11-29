@@ -1,0 +1,46 @@
+"use client";
+
+import Link from "next/link";
+import { useSession } from "@/lib/auth-client";
+import { SignOutButton } from "@/components/sign-out-button";
+
+export function SiteHeader() {
+  const { data: session, isPending, error } = useSession();
+  const user = session?.user;
+  const accountLabel = user
+    ? user.name?.trim() ||
+      (user.email?.endsWith("@accounts.emergemerge.invalid") ? "个人中心" : user.email) ||
+      "个人中心"
+    : null;
+
+  return (
+    <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
+      <nav aria-label="主导航" className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2.5">
+        <Link href="/" className="shrink-0 text-base font-semibold tracking-tight">
+          {process.env.NEXT_PUBLIC_APP_NAME ?? "Emergemerge"}
+        </Link>
+        <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm sm:gap-x-6">
+          <Link href="/listings" className="whitespace-nowrap transition-colors hover:text-primary">供需市场</Link>
+          <Link href="/publish" className="whitespace-nowrap transition-colors hover:text-primary">发布信息</Link>
+          <Link href="/history" className="whitespace-nowrap transition-colors hover:text-primary">链上记录</Link>
+          <Link href="/messages" className="whitespace-nowrap transition-colors hover:text-primary">站内消息</Link>
+          {isPending || error ? (
+            <span className="text-xs text-muted-foreground" aria-live="polite">{error ? "登录状态暂不可用" : "正在读取登录状态…"}</span>
+          ) : user ? (
+            <>
+              <Link href="/dashboard" className="max-w-32 truncate font-medium text-foreground transition-colors hover:text-primary sm:max-w-48" title={accountLabel ?? undefined}>
+                {accountLabel}
+              </Link>
+              <SignOutButton />
+            </>
+          ) : (
+            <>
+              <Link href="/sign-in" className="whitespace-nowrap transition-colors hover:text-primary">登录</Link>
+              <Link href="/sign-up" className="whitespace-nowrap rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground transition-opacity hover:opacity-90">注册</Link>
+            </>
+          )}
+        </div>
+      </nav>
+    </header>
+  );
+}
