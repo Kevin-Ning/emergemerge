@@ -2,6 +2,7 @@ name: deploy
 on:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -18,12 +19,13 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
         run: |
-          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ]; then
+          if [ -n "$CLOUDFLARE_API_TOKEN" ] && [ -n "$CLOUDFLARE_ACCOUNT_ID" ] && [ -n "$BETTER_AUTH_SECRET" ]; then
             echo "enabled=true" >> "$GITHUB_OUTPUT"
           else
             echo "enabled=false" >> "$GITHUB_OUTPUT"
-            echo "::notice title=deploy skipped::Set repo secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID to enable deploys."
+            echo "::notice title=deploy skipped::Set repo secrets CLOUDFLARE_API_TOKEN, CLOUDFLARE_ACCOUNT_ID, and BETTER_AUTH_SECRET to enable deploys."
           fi
 
   deploy:
@@ -36,6 +38,7 @@ jobs:
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -46,6 +49,10 @@ jobs:
         env:
           VARS_JSON: ${{ toJSON(vars) }}
         run: |
+          if [ "${#BETTER_AUTH_SECRET}" -lt 32 ]; then
+            echo "::error::BETTER_AUTH_SECRET must contain at least 32 characters."
+            exit 1
+          fi
           if ! printf '%s' "$VARS_JSON" | jq -e '.NEXT_PUBLIC_APP_URL // "" | length > 0' > /dev/null; then
             echo "::error::Set NEXT_PUBLIC_APP_URL in the GitHub production environment."
             exit 1
@@ -70,3 +77,5 @@ jobs:
         run: pnpm build:worker
       - name: Deploy to Cloudflare Workers
         run: pnpm wrangler deploy --env production
+      - name: Configure Better Auth secret
+        run: printf '%s' "$BETTER_AUTH_SECRET" | pnpm wrangler secret put BETTER_AUTH_SECRET --env production
