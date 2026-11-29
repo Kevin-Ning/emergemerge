@@ -88,3 +88,15 @@ export const listingFavorite = sqliteTable("listing_favorite", {
   uniqueIndex("listing_favorite_user_listing_unique").on(t.userId, t.listingId),
   index("listing_favorite_user_created_idx").on(t.userId, t.createdAt),
 ]);
+
+
+export const listingComment = sqliteTable("listing_comment", {
+  id: text("id").primaryKey(),
+  listingId: text("listing_id").notNull().references(() => listing.id, { onDelete: "cascade" }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  body: text("body").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+}, (t) => [
+  index("listing_comment_listing_created_idx").on(t.listingId, t.createdAt),
+  index("listing_comment_user_created_idx").on(t.userId, t.createdAt),
+]);
