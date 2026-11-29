@@ -30,8 +30,11 @@ export async function PATCH(request: Request, context: Context) {
   const full = createListingSchema.safeParse(body);
   if (!status.success && !full.success) return NextResponse.json({ error: "提交的信息格式不正确" }, { status: 400 });
 
-  const updated = await repos.listings.updateOwned(listingId, session.user.id,
-    status.success ? { status: status.data.status } : full.data);
+  const updated = status.success
+    ? await repos.listings.updateOwned(listingId, session.user.id, { status: status.data.status })
+    : full.success
+      ? await repos.listings.updateOwned(listingId, session.user.id, full.data)
+      : null;
   if (!updated) return NextResponse.json({ error: "信息不存在或无权修改" }, { status: 404 });
   return NextResponse.json({ listing: updated });
 }
