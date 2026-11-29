@@ -3,13 +3,6 @@ import Image from "next/image";
 import { ArrowRight, FileCheck2, LockKeyhole, MessageCircle, Scale, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-const steps = [
-  { number: "01", title: "发布需求", description: "买家描述所需商品或服务、数量、预算和交付要求。" },
-  { number: "02", title: "响应与沟通", description: "供应商提交报价，双方通过站内私信确认规格、价格和交付条件。" },
-  { number: "03", title: "创建托管交易", description: "供应商通过 Eravon 创建订单；买家核对条款并选择认可的判官或行会，再支付货款。" },
-  { number: "04", title: "交付、验收与结算", description: "供应商完成交付。买家确认后放款；无人提出争议时，验收期限届满后可按规则推进结算。" },
-];
-
 const protections = [
   { icon: LockKeyhole, title: "订单资金隔离", description: "货款进入该订单独立的智能合约，不直接交给供应商。" },
   { icon: FileCheck2, title: "规则事先确定", description: "交易条款、判官报价和争议处理档位在签约时确定。" },
