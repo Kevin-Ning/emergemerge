@@ -1,7 +1,6 @@
 "use client";
 
 import Link from "next/link";
-import { env } from "@/lib/env";
 import { useSession } from "@/lib/auth-client";
 import { SignOutButton } from "@/components/sign-out-button";
 
@@ -18,7 +17,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <nav aria-label="主导航" className="mx-auto flex min-h-16 max-w-6xl flex-wrap items-center justify-between gap-x-5 gap-y-2 px-4 py-2.5">
         <Link href="/" className="shrink-0 text-base font-semibold tracking-tight">
-          {env.NEXT_PUBLIC_APP_NAME}
+          {process.env.NEXT_PUBLIC_APP_NAME ?? "Emergemerge"}
         </Link>
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm sm:gap-x-6">
           <Link href="/listings" className="whitespace-nowrap transition-colors hover:text-primary">供需市场</Link>
