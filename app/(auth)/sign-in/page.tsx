@@ -58,7 +58,6 @@ export default function SignInPage() {
         <input required placeholder="用户名或旧账户邮箱" autoComplete="username" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={identifier} onChange={(e) => setIdentifier(e.target.value)} />
         <input type="password" required placeholder="密码" autoComplete="current-password" className="h-10 w-full rounded-md border bg-background px-3 text-sm" value={password} onChange={(e) => setPassword(e.target.value)} />
         <Turnstile onVerify={setToken} />
-        {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
         <button type="submit" disabled={loading || !token} className="h-10 w-full rounded-md bg-primary text-sm text-primary-foreground disabled:opacity-50">
           {loading ? "正在登录…" : "登录"}
         </button>
