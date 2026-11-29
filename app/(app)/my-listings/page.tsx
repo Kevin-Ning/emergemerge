@@ -14,19 +14,25 @@ export default async function MyListingsPage() {
   if (!session) redirect("/sign-in");
   const items = await repos.listings.listByOwner(session.user.id);
   return (
-    <div className="mx-auto max-w-5xl px-4 py-9">
-      <div className="flex flex-wrap items-end justify-between gap-4">
-        <div><p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground">YOUR LISTINGS</p><h1 className="mt-2 text-3xl font-bold tracking-tight">我的供需信息</h1><p className="mt-2 text-sm text-muted-foreground">管理已发布的信息，继续跟进感兴趣的交易线索。</p></div>
-        <Button asChild><Link href="/publish">发布新信息</Link></Button>
+    <div className="mx-auto max-w-5xl px-4 py-6 sm:py-8">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">YOUR LISTINGS</p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-bold tracking-tight">我的供需信息</h1>
+            <p className="text-xs text-muted-foreground">管理已发布的信息，继续跟进感兴趣的交易线索。</p>
+          </div>
+        </div>
+        <Button asChild size="sm"><Link href="/publish">发布新信息</Link></Button>
       </div>
       {items.length === 0 ? (
-        <div className="mt-7 rounded-2xl border border-dashed p-12 text-center">
+        <div className="mt-6 rounded-2xl border border-dashed p-12 text-center">
           <h2 className="font-semibold">你还没有发布信息</h2>
           <p className="mt-2 text-sm text-muted-foreground">发布第一条供给或需求，让合适的交易对象找到你。</p>
           <Button asChild className="mt-5"><Link href="/publish">发布信息</Link></Button>
         </div>
       ) : (
-        <div className="mt-7 space-y-3">
+        <div className="mt-6 space-y-3">
           {items.map((item) => {
             let productHref: string | null = null;
             try { const url = item.productUrl ? new URL(item.productUrl) : null; productHref = url && (url.protocol === "https:" || url.protocol === "http:") ? url.href : null; } catch { productHref = null; }
