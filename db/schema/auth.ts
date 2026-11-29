@@ -1,13 +1,10 @@
 import { sqliteTable, text, integer, index } from "drizzle-orm/sqlite-core";
 
-// Better Auth checks these tables against its enabled plugins on every auth request and fails the
-// request on any mismatch; tests/unit/auth-schema.test.ts runs the same check. Property names are
-// Better Auth field names (e.g. credentialID); SQL names stay snake_case.
-
 export const user = sqliteTable("user", {
   id: text("id").primaryKey(),
   name: text("name"),
   email: text("email").notNull().unique(),
+  username: text("username").unique(),
   emailVerified: integer("email_verified", { mode: "boolean" }).notNull().default(false),
   image: text("image"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
@@ -69,16 +66,12 @@ export const passkey = sqliteTable("passkey", {
   deviceType: text("device_type"),
   backedUp: integer("backed_up", { mode: "boolean" }).notNull().default(false),
   transports: text("transports"),
-  // Optional for the passkey plugin (it sets it on registration today); a Drizzle-side default keeps
-  // inserts valid without rebuilding the table to drop NOT NULL.
   createdAt: integer("created_at", { mode: "timestamp" }).notNull().$defaultFn(() => new Date()),
   aaguid: text("aaguid"),
 }, (t) => [
   index("passkey_user_idx").on(t.userId),
 ]);
 
-// The two-factor plugin keeps one row per user (enable looks it up by userId,
-// then updates or inserts), so user_id is unique rather than just indexed.
 export const twoFactor = sqliteTable("two_factor", {
   id: text("id").primaryKey(),
   secret: text("secret").notNull(),
