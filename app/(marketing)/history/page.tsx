@@ -25,17 +25,19 @@ const plannedFeatures = [
 
 export default function HistoryPage() {
   return (
-    <div className="mx-auto min-h-[65vh] max-w-6xl px-4 py-10 sm:py-14">
-      <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground">EMERGEMERGE / ON-CHAIN RECORDS</p>
-      <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
+    <div className="mx-auto min-h-[65vh] max-w-6xl px-4 py-6 sm:py-8">
+      <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">EMERGEMERGE / ON-CHAIN RECORDS</p>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">链上记录</h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">用于查看链上交易、裁决记录和相关统计数据。相关功能待实现。</p>
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-bold tracking-tight">链上记录</h1>
+            <p className="text-xs leading-5 text-muted-foreground">用于查看链上交易、裁决记录和相关统计数据。相关功能待实现。</p>
+          </div>
         </div>
         <span className="rounded-full border bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground">功能规划中</span>
       </div>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-3">
+      <div className="mt-6 grid gap-4 md:grid-cols-3">
         {plannedFeatures.map(({ icon: Icon, title, description }) => (
           <section key={title} className="rounded-2xl border bg-card p-5 sm:p-6">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-muted">
