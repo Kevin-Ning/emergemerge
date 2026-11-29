@@ -22,8 +22,8 @@ export function SiteHeader() {
         <div className="flex flex-wrap items-center justify-end gap-x-3 gap-y-2 text-sm sm:gap-x-6">
           <Link href="/listings" className="whitespace-nowrap transition-colors hover:text-primary">供需市场</Link>
           <Link href="/publish" className="whitespace-nowrap transition-colors hover:text-primary">发布信息</Link>
+          <Link href="/history" className="whitespace-nowrap transition-colors hover:text-primary">链上记录</Link>
           <Link href="/messages" className="whitespace-nowrap transition-colors hover:text-primary">站内消息</Link>
-          <Link href="/history" className="whitespace-nowrap transition-colors hover:text-primary">历史记录</Link>
           {isPending || error ? (
             <span className="text-xs text-muted-foreground" aria-live="polite">{error ? "登录状态暂不可用" : "正在读取登录状态…"}</span>
           ) : user ? (
