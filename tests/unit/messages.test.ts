@@ -2,14 +2,19 @@ import { describe, expect, it } from "vitest";
 import { createConversationSchema, sendMessageSchema } from "@/lib/messages";
 import { sortParticipantIds } from "@/db/repo/index";
 
-describe("message input validation", () => {
-  it("normalizes recipient email addresses", () => {
-    expect(createConversationSchema.parse({ recipientEmail: "  PERSON@example.com " }).recipientEmail)
-      .toBe("person@example.com");
+describe("conversation input validation", () => {
+  it("normalizes recipient usernames", () => {
+    expect(createConversationSchema.parse({ recipientUsername: "  Alice_01 " }).recipientUsername)
+      .toBe("alice_01");
   });
 
-  it("rejects invalid recipient email addresses", () => {
-    expect(createConversationSchema.safeParse({ recipientEmail: "not-an-email" }).success).toBe(false);
+  it("rejects invalid recipient usernames", () => {
+    expect(createConversationSchema.safeParse({ recipientUsername: "alice smith" }).success).toBe(false);
+  });
+
+  it("accepts a listing context only when it is a UUID", () => {
+    expect(createConversationSchema.safeParse({ recipientUsername: "alice_01", listingId: crypto.randomUUID() }).success).toBe(true);
+    expect(createConversationSchema.safeParse({ recipientUsername: "alice_01", listingId: "not-an-id" }).success).toBe(false);
   });
 
   it("trims message text before storing it", () => {
