@@ -56,10 +56,32 @@ export function ListingsClient() {
   }
 
   useEffect(() => {
-    void load(1);
-    // Initial query is read from the URL; subsequent filtering is submitted by the form.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+    let active = true;
+    const params = new URLSearchParams({ page: "1" });
+    const initialKind = searchParams.get("kind");
+    const initialCategory = searchParams.get("category");
+    const initialQuery = searchParams.get("q");
+    if (initialKind === "supply" || initialKind === "demand") params.set("kind", initialKind);
+    if (initialCategory) params.set("category", initialCategory);
+    if (initialQuery) params.set("q", initialQuery.slice(0, 100));
+
+    fetch(`/api/listings?${params.toString()}`, { cache: "no-store" })
+      .then((response) => readJson<{ items: ListingItem[]; hasMore: boolean }>(response))
+      .then((payload) => {
+        if (!active) return;
+        setItems(payload.items);
+        setHasMore(payload.hasMore);
+        setPage(1);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : "信息加载失败");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+
+    return () => { active = false; };
+  }, [searchParams]);
 
   function applyFilters(event: React.FormEvent) {
     event.preventDefault();
