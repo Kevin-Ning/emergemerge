@@ -88,7 +88,7 @@
 <text x="1120" y="669" class="guard">Galeed</text><text x="1200" y="669" class="small">判官裁决</text>
 
 <!-- safeguards -->
-<text x="48" y="740" class="h">交易保障</text>
+<text x="48" y="740" class="h">不依赖身份信任</text>
 <g>
  <g transform="translate(205 715)"><circle cx="20" cy="20" r="18" fill="#dbeafe"/><path d="M13 18v-5a7 7 0 0 1 14 0v5m-17 0h20v16H10z" fill="none" stroke="#2563eb" stroke-width="2.5"/><text x="52" y="18" class="guard">资金隔离</text><text x="52" y="43" class="small">订单资金独立托管</text></g>
  <g transform="translate(510 715)"><circle cx="20" cy="20" r="18" fill="#ccfbf1"/><path d="M11 11h18v20H11zM15 17h10M15 23h10" fill="none" stroke="#0d9488" stroke-width="2.5"/><text x="52" y="18" class="guard">规则事先确定</text><text x="52" y="43" class="small">条款、费用与裁决档位先约定</text></g>
