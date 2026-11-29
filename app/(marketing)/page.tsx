@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 import { ArrowRight, FileCheck2, LockKeyhole, MessageCircle, Scale, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -19,36 +20,18 @@ const protections = [
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-12 sm:py-16">
-      <section className="grid gap-10 rounded-3xl border bg-gradient-to-br from-background via-background to-muted/70 p-7 sm:p-12 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
-        <div className="space-y-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-muted-foreground">A marketplace for needs and supply</p>
-          <h1 className="max-w-2xl text-4xl font-bold tracking-tight sm:text-5xl">让需求找到供给，<span className="text-muted-foreground">让交易有章可循。</span></h1>
-          <p className="max-w-xl text-lg leading-8 text-muted-foreground">发布需求、发现供应商、沟通报价。达成交易后，可使用 Eravon 托管资金，并通过 Galeed 争议裁决机制处理分歧。</p>
-          <div className="flex flex-wrap gap-3">
-            <Button asChild size="lg"><Link href="/sign-up">加入并发布需求 <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-            <Button asChild size="lg" variant="outline"><Link href="/messages"><MessageCircle className="mr-2 h-4 w-4" />站内消息</Link></Button>
-          </div>
-          <p className="text-xs text-muted-foreground">emergemerge 负责供需信息与沟通；实际托管、付款和争议结算由 Eravon / Galeed 体系处理。</p>
-        </div>
-        <div className="rounded-2xl border bg-background p-5 shadow-sm sm:p-6">
-          <div className="mb-5 flex items-center justify-between">
-            <div><p className="text-sm font-semibold">一笔交易如何完成</p><p className="text-xs text-muted-foreground">从需求发布到安全结算</p></div>
-            <ShieldCheck className="h-7 w-7 text-emerald-600" />
-          </div>
-          <div className="space-y-3">
-            {steps.map((step, index) => (
-              <div key={step.number} className="flex gap-3">
-                <div className="flex flex-col items-center">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-xs font-semibold text-primary-foreground">{step.number}</span>
-                  {index < steps.length - 1 && <span className="my-1 h-8 w-px bg-border" />}
-                </div>
-                <div className="pb-3">
-                  <p className="font-semibold">{step.title}</p>
-                  <p className="mt-1 text-sm leading-6 text-muted-foreground">{step.description}</p>
-                </div>
-              </div>
-            ))}
-          </div>
+      <section className="space-y-6 py-6 sm:py-10">
+        <Image
+          src="/transaction-flow.svg"
+          alt="供需撮合、Eravon 资金托管、交付验收及 Galeed 争议裁决流程与交易保障"
+          width={1440}
+          height={820}
+          priority
+          className="h-auto w-full rounded-2xl border bg-white"
+        />
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button asChild size="lg"><Link href="/sign-up">注册并发布需求 <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+          <Button asChild size="lg" variant="outline"><Link href="/messages"><MessageCircle className="mr-2 h-4 w-4" />站内消息</Link></Button>
         </div>
       </section>
 
