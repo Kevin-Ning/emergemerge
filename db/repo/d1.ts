@@ -142,7 +142,7 @@ const listings = {
     if (filters.kind) conditions.push(eq(listing.kind, filters.kind));
     if (filters.category) conditions.push(eq(listing.category, filters.category));
     if (filters.query) {
-      const term = `%${filters.query.replace(/[%_]/g, "\\export const repos: Repos = { users, billing, entitlements, messages };")}%`;
+      const term = `%${filters.query}%`;
       conditions.push(or(like(listing.title, term), like(listing.description, term), like(listing.category, term))!);
     }
     return getDb().select().from(listing).where(and(...conditions))
@@ -166,7 +166,7 @@ const listings = {
       .where(and(eq(listingFavorite.userId, userId), eq(listingFavorite.listingId, listingId))).limit(1);
     return rows.length > 0;
   },
-  async create(input: Omit<typeof listing.$inferInsert, "id" | "createdAt" | "updatedAt" | "status">) {
+  async create(input: Omit<typeof listing.$inferSelect, "id" | "createdAt" | "updatedAt" | "status">) {
     const now = new Date();
     const rows = await getDb().insert(listing).values({
       ...input, id: crypto.randomUUID(), status: "active", createdAt: now, updatedAt: now,
