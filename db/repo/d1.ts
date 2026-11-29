@@ -1,7 +1,7 @@
 import { and, count, desc, eq, isNull, ne, or } from "drizzle-orm";
 import { db as getDb } from "@/lib/db";
 import { user, subscription, entitlement, stripeEvents, conversation, message } from "@/db/schema";
-import type { Repos, UserRepo, BillingRepo, EntitlementRepo, MessageRepo } from "./index";
+import { sortParticipantIds, type Repos, type UserRepo, type BillingRepo, type EntitlementRepo, type MessageRepo } from "./index";
 
 const users: UserRepo = {
   async findById(id) {
@@ -90,7 +90,7 @@ const messages: MessageRepo = {
     return rows[0] ?? null;
   },
   async findOrCreateConversation(userId, recipientId) {
-    const [participantAId, participantBId] = [userId, recipientId].sort();
+    const [participantAId, participantBId] = sortParticipantIds(userId, recipientId);
     const existing = await getDb().select().from(conversation).where(and(
       eq(conversation.participantAId, participantAId),
       eq(conversation.participantBId, participantBId),
