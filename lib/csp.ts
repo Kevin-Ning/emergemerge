@@ -3,7 +3,11 @@
 // Stripe uses hosted Checkout/Portal (no embedded payment scripts needed).
 
 type Policy = Record<string, string[]>;
-
+// 仅开发环境允许 eval，方便 React 输出调试信息
+const devOnlyEval =
+  process.env.NODE_ENV === "development"
+    ? ["'unsafe-eval'"]
+    : [];
 const shared = (extra: Policy = {}): Policy => ({
   "default-src": ["'self'"],
   "base-uri": ["'self'"],
@@ -28,6 +32,7 @@ export function staticMarketingCsp(): string {
     "script-src": [
       "'self'",
       "'unsafe-inline'",
+      ...devOnlyEval,
       "https://www.googletagmanager.com",
       "https://www.google-analytics.com",
       "https://*.posthog.com",
@@ -44,6 +49,7 @@ export function dynamicAppCsp(nonce: string): string {
       "'self'",
       `'nonce-${nonce}'`,
       "'strict-dynamic'",
+      ...devOnlyEval,
       "https://challenges.cloudflare.com",
     ],
     "style-src": ["'self'", "'unsafe-inline'"],
