@@ -55,3 +55,36 @@ export const message = sqliteTable("message", {
   index("message_conversation_created_idx").on(t.conversationId, t.createdAt),
   index("message_conversation_sender_read_idx").on(t.conversationId, t.senderId, t.readAt),
 ]);
+
+
+export const listing = sqliteTable("listing", {
+  id: text("id").primaryKey(),
+  ownerId: text("owner_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  kind: text("kind").notNull(),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  category: text("category").notNull(),
+  location: text("location"),
+  quantity: text("quantity"),
+  unit: text("unit"),
+  priceType: text("price_type").notNull(),
+  priceAmount: text("price_amount"),
+  currency: text("currency").notNull().default("USD"),
+  status: text("status").notNull().default("active"),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+}, (t) => [
+  index("listing_status_created_idx").on(t.status, t.createdAt),
+  index("listing_kind_category_idx").on(t.kind, t.category, t.status),
+  index("listing_owner_status_idx").on(t.ownerId, t.status),
+]);
+
+export const listingFavorite = sqliteTable("listing_favorite", {
+  id: text("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  listingId: text("listing_id").notNull().references(() => listing.id, { onDelete: "cascade" }),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+}, (t) => [
+  uniqueIndex("listing_favorite_user_listing_unique").on(t.userId, t.listingId),
+  index("listing_favorite_user_created_idx").on(t.userId, t.createdAt),
+]);
