@@ -30,9 +30,9 @@ function getLinkHost(value: string) {
   }
 }
 
-export function ListingForm({ initial }: { initial?: Initial }) {
+export function ListingForm({ initial, defaultKind }: { initial?: Initial; defaultKind?: "supply" | "demand" }) {
   const router = useRouter();
-  const [kind, setKind] = useState(initial?.kind ?? "supply");
+  const [kind, setKind] = useState(initial?.kind ?? defaultKind ?? "supply");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const [category, setCategory] = useState(initial?.category ?? listingCategories[0]);
