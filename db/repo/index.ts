@@ -35,6 +35,10 @@ export interface EntitlementRepo {
   list(userId: string): Promise<Entitlement[]>;
 }
 
+export function sortParticipantIds(firstId: string, secondId: string): [string, string] {
+  return firstId < secondId ? [firstId, secondId] : [secondId, firstId];
+}
+
 export interface MessageRepo {
   listConversations(userId: string): Promise<Conversation[]>;
   findConversationForUser(conversationId: string, userId: string): Promise<Conversation | null>;
