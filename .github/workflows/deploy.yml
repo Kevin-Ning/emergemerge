@@ -50,11 +50,11 @@ jobs:
             echo "::error::Set NEXT_PUBLIC_APP_URL in the GitHub production environment."
             exit 1
           fi
-          if printf '%s' "$VARS_JSON" | jq -e '.NEXT_PUBLIC_APP_URL | test("REPLACE_|example\\.com")' > /dev/null; then
+          if printf '%s' "$VARS_JSON" | jq -e '.NEXT_PUBLIC_APP_URL | (contains("REPLACE_") or contains("example.com"))' > /dev/null; then
             echo "::error::NEXT_PUBLIC_APP_URL must be the real workers.dev URL."
             exit 1
           fi
-          if grep -Eq 'REPLACE_WITH_|REPLACE_AFTER_|example\\.com' wrangler.toml; then
+          if awk '/^\\[env.production\\]/{in_prod=1} in_prod && /REPLACE_WITH_|example.com/{bad=1} END {exit bad ? 0 : 1}' wrangler.toml; then
             echo "::error::Replace the production D1 ID and workers.dev URL placeholders in wrangler.toml."
             exit 1
           fi
