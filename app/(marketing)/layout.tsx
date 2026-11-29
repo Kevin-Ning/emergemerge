@@ -5,24 +5,24 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
   return (
     <div className="flex min-h-screen flex-col">
       <header className="border-b">
-        <nav className="mx-auto flex h-14 max-w-5xl items-center justify-between px-4">
-          <Link href="/" className="font-semibold">{env.NEXT_PUBLIC_APP_NAME}</Link>
-          <div className="flex gap-6 text-sm">
-            <Link href="/pricing">Pricing</Link>
-            <Link href="/blog">Blog</Link>
-            <Link href="/sign-in">Sign in</Link>
+        <nav className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
+          <Link href="/" className="font-semibold tracking-tight">{env.NEXT_PUBLIC_APP_NAME}</Link>
+          <div className="flex items-center gap-4 text-sm sm:gap-6">
+            <Link href="/#protections" className="hidden sm:inline">交易保障</Link>
+            <Link href="/messages">站内消息</Link>
+            <Link href="/sign-in">登录</Link>
+            <Link href="/sign-up" className="rounded-md bg-primary px-3 py-2 text-primary-foreground">注册</Link>
           </div>
         </nav>
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t">
-        <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
+        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
           <span>© {new Date().getFullYear()} {env.NEXT_PUBLIC_APP_NAME}</span>
           <div className="flex gap-4">
-            <Link href="/privacy">Privacy</Link>
-            <Link href="/terms">Terms</Link>
-            <Link href="/cookies">Cookies</Link>
-            <Link href="/feed.xml">RSS</Link>
+            <Link href="/privacy">隐私政策</Link>
+            <Link href="/terms">使用条款</Link>
+            <Link href="/cookies">Cookie</Link>
           </div>
         </div>
       </footer>
