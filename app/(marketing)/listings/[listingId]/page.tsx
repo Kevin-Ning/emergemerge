@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { ArrowUpRight, ExternalLink, MapPin } from "lucide-react";
 import { repos } from "@/db/repo/d1";
 import { FavoriteButton } from "../favorite-button";
+import { CommentsSection } from "./comments-section";
 import { Button } from "@/components/ui/button";
 
 type Props = { params: Promise<{ listingId: string }> };
@@ -82,6 +83,7 @@ export default async function ListingDetailPage({ params }: Props) {
           </aside>
         </div>
       </article>
+      <CommentsSection listingId={item.id} />
       <p className="mt-5 text-xs leading-5 text-muted-foreground">请先通过站内消息确认商品、价格、数量、交付和验收条件。双方达成一致后，再通过 Eravon 创建独立托管订单；Emergemerge 不经手货款，也不替代 Galeed 争议裁决。</p>
     </div>
   );
