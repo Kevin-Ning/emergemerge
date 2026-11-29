@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { getAuth } from "@/lib/auth";
 import { repos } from "@/db/repo/d1";
@@ -9,7 +10,8 @@ export const metadata = { title: "我的供需信息" };
 
 export default async function MyListingsPage() {
   const session = await getAuth().api.getSession({ headers: await headers() });
-  const items = await repos.listings.listByOwner(session!.user.id);
+  if (!session) redirect("/sign-in");
+  const items = await repos.listings.listByOwner(session.user.id);
   return (
     <div className="mx-auto max-w-5xl px-4 py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
