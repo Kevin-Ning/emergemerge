@@ -8,12 +8,17 @@ export default async function DashboardPage() {
   const session = await getAuth().api.getSession({ headers: await headers() });
   const user = session?.user;
   return (
-    <div className="mx-auto max-w-4xl px-4 py-12">
-      <div className="flex items-center justify-between">
-        <div><p className="text-sm font-semibold text-muted-foreground">EMERGEMERGE</p><h1 className="mt-1 text-2xl font-semibold">个人中心</h1></div>
+    <div className="mx-auto max-w-4xl px-4 py-8 sm:py-10">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">EMERGEMERGE / ACCOUNT</p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-bold tracking-tight">个人中心</h1>
+            <p className="text-xs text-muted-foreground">你好，{user?.name ?? "用户"}。</p>
+          </div>
+        </div>
         <SignOutButton />
       </div>
-      <p className="mt-4 text-muted-foreground">你好，{user?.name ?? "用户"}。</p>
       <div className="mt-7 grid gap-3 sm:grid-cols-2">
         <Button asChild><Link href="/publish">发布供给 / 需求</Link></Button>
         <Button asChild variant="outline"><Link href="/my-listings">管理我的信息</Link></Button>
