@@ -1,11 +1,13 @@
 // Repository interface — isolates D1 so Postgres/Turso can slot in by swapping the impl.
 // See docs/runbooks/d1-escape-hatch.md
 
-import type { user, subscription, entitlement } from "@/db/schema";
+import type { user, subscription, entitlement, conversation, message } from "@/db/schema";
 
 type User = typeof user.$inferSelect;
 type Subscription = typeof subscription.$inferSelect;
 type Entitlement = typeof entitlement.$inferSelect;
+type Conversation = typeof conversation.$inferSelect;
+type Message = typeof message.$inferSelect;
 
 export interface UserRepo {
   findById(id: string): Promise<User | null>;
@@ -33,8 +35,19 @@ export interface EntitlementRepo {
   list(userId: string): Promise<Entitlement[]>;
 }
 
+export interface MessageRepo {
+  listConversations(userId: string): Promise<Conversation[]>;
+  findConversationForUser(conversationId: string, userId: string): Promise<Conversation | null>;
+  findOrCreateConversation(userId: string, recipientId: string): Promise<Conversation>;
+  listMessages(conversationId: string, limit: number): Promise<Message[]>;
+  createMessage(input: { conversationId: string; senderId: string; body: string }): Promise<Message>;
+  markRead(conversationId: string, readerId: string): Promise<void>;
+  countUnread(conversationId: string, readerId: string): Promise<number>;
+}
+
 export interface Repos {
   users: UserRepo;
   billing: BillingRepo;
   entitlements: EntitlementRepo;
+  messages: MessageRepo;
 }
