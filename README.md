@@ -1,246 +1,279 @@
-# SaaS Template
+# Emergemerge
 
-[![Website](https://img.shields.io/badge/website-omar16100.github.io-f38020)](https://omar16100.github.io/saas_template/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+**不依赖身份，信誉从 0 生长。**
 
-**Website:** https://omar16100.github.io/saas_template/
+Emergemerge 是一个面向供需双方的信息发布与撮合平台。供给方可以发布产品或服务，需求方可以发布采购或合作需求；双方通过市场检索、信息详情和站内消息发现彼此、沟通条件。
 
-Opinionated, Cloudflare-first SaaS starter. Clone, rename, deploy.
+平台的定位是连接交易双方，而不是包办整笔交易。资金托管、交易结算和争议裁决由独立体系承担，平台本身不经手交易资金，也不充当判官。
 
-**Stack:** Next.js 16 (App Router) on Cloudflare Workers via `@opennextjs/cloudflare` · D1 + Drizzle · Better Auth (passkeys, MFA, OAuth, magic links) · Stripe hosted Checkout + Portal · Resend + CF Email Routing · shadcn/ui + Tailwind · GA4 + PostHog (consent-gated) · Turnstile · Axiom via Logpush · Vitest + Playwright · GitHub Actions CI + opt-in Cloudflare deploy.
-
-**Rendering:** Marketing + blog → SSG/ISR (edge-cached, best SEO). Auth + dashboard → SSR. API routes → Workers.
+> 当前项目处于持续开发阶段。README 中会区分已经实现的功能与规划中的能力；尚未完成的外部系统集成不会被描述成现有功能。
 
 ---
 
-## Why this template
+## 1. 产品定位与协作边界
 
-- **One platform.** Every runtime dependency (compute, DB, files, cache, queues, email routing) lives on Cloudflare. One bill, one dashboard, one set of credentials.
-- **SEO-first.** Static marketing + blog, dynamic sitemap, JSON-LD, IndexNow, `llms.txt`, preview auto-`noindex`, Lighthouse report on every PR (non-blocking).
-- **Secure by default.** Route-scoped CSP, strict security headers, D1-backed Stripe webhook idempotency, Better Auth with passkeys, Turnstile widget and D1 rate-limit helpers, account delete + data export (see [Known gaps](#known-gaps)).
-- **Boring, swappable stack.** Repository layer (`db/repo/*`) isolates D1 so you can swap to Postgres/Turso later without touching domain code.
-- **No monorepo tax.** Flat Next.js app. Promote to a workspace later only if you genuinely need to.
+Emergemerge 由三个职责不同、可以协作但不应混为一体的部分构成：
+
+| 部分 | 核心职责 | 当前状态 |
+| --- | --- | --- |
+| **Emergemerge** | 供需信息发布、搜索发现、信息管理、收藏，以及交易前的站内沟通 | 当前仓库正在实现的核心产品 |
+| **Eravon** | 独立处理交易订单、合约资金托管与结算 | 独立项目；尚未与本仓库完成实时接口集成 |
+| **Galeed** | 在发生争议时，依据约定规则组织证据并进行第三方裁决 | 独立项目；尚未与本仓库完成实时接口集成 |
+
+### 预期协作流程
+
+1. 供需双方在 Emergemerge 发布或查找信息。
+2. 双方通过信息详情和站内消息沟通需求、规格、数量、价格及交付条件。
+3. 双方确认交易条件后，按约定转入 Eravon 创建独立交易订单，并依其协议完成资金托管与结算。
+4. 如果履约过程中出现争议，再按事先约定的规则提交 Galeed 处理。
+
+**重要边界：**
+
+- Emergemerge 不托管资金、不代收付款、不执行链上结算，也不负责争议裁决。
+- Eravon 和 Galeed 是独立系统。当前版本尚未实现从 Emergemerge 自动创建 Eravon 订单、同步链上交易状态或读取 Galeed 裁决结果。
+- 验收期限届满不等于合约会自动完成结算；具体操作以 Eravon 协议规则为准。
+- 用户名只用于平台内识别和联系，不代表身份背书，也不能单独作为信誉证明。
+- 长期信誉应建立在可核验的交易履约、历史行为和争议处理结果之上，而不是自我申报或单纯的账号身份。
+
+相关项目文档：
+- [Eravon 文档](https://kaptonia.github.io/docs/wiki/eravon.html)
+- [Galeed 文档](https://kaptonia.github.io/docs/wiki/galeed.html)
+- [开发文档](https://kaptonia.github.io/docs/dev/index.html)
 
 ---
 
-## Quick start
+## 2. 当前已实现功能
+
+### 供需市场
+
+- 浏览供给信息与需求信息。
+- 按供需类型、关键词和分类筛选信息。
+- 查看信息列表、详情及发布者信息。
+- 通过分页浏览市场信息。
+- 对感兴趣的信息进行收藏。
+
+### 信息发布与管理
+
+- 用户注册或登录后发布供给或需求。
+- 编辑、关闭、重新开放和删除自己发布的信息。
+- 设置标题、描述、分类、地点、数量、单位和价格条件等信息。
+- 需求信息可填写外部产品参考链接，便于双方理解需求背景。
+
+外部产品链接目前只是经校验的 HTTP(S) 链接，不会自动抓取或保证第三方网站上的价格、库存和规格信息。
+
+### 站内消息
+
+- 从供需信息发起与发布者的私信对话。
+- 查看会话列表和历史消息。
+- 显示未读消息数量，并支持标记已读。
+- 搜索会话、筛选未读消息。
+- 消息中心会定时刷新，以便查看新消息。
+
+站内消息用于交易前的需求澄清和条件沟通，不等同于正式报价单、交易订单或资金支付流程。
+
+### 账号与个人功能
+
+- 用户名和密码注册、登录。
+- 查看个人中心。
+- 管理自己发布的信息。
+- 查看收藏内容。
+- 访问站内消息。
+
+目前新用户注册不要求填写可收信邮箱。由于认证底层仍保留邮箱字段，系统会为这类账号生成不可投递的内部地址；它不是用户的联系邮箱。因此，这类账号暂不能依靠邮件找回密码，请妥善保存登录密码。
+
+### 历史记录（功能占位）
+
+导航中已增加“历史记录”页面，列出后续计划建设的三类能力：
+
+- 链上交易记录查询
+- 裁决记录查询
+- 数据统计
+
+目前这三项均为**待实现**。页面没有接入 Eravon 或 Galeed 的实时数据，也不会展示未经核验的模拟记录。
+
+---
+
+## 3. 技术栈
+
+| 层次 | 技术 |
+| --- | --- |
+| Web 框架 | Next.js 16、React 19、TypeScript |
+| UI | Tailwind CSS、组件化 UI、Lucide Icons |
+| 身份认证 | Better Auth |
+| 数据库 | Cloudflare D1（SQLite） |
+| ORM / Schema | Drizzle ORM、Drizzle Kit |
+| Cloudflare 运行环境 | Cloudflare Workers、OpenNext for Cloudflare、Wrangler |
+| 数据校验 | Zod |
+| 测试 | Vitest、Playwright |
+| 包管理 | pnpm |
+
+应用采用 Next.js App Router。页面和 API 在 Next.js 中组织，数据通过 Drizzle 访问 D1；部署到 Cloudflare 时由 OpenNext 将应用构建为 Worker。
+
+---
+
+## 4. 本地开发
+
+### 环境要求
+
+- Node.js 22（版本见 `.nvmrc`）
+- pnpm 9（项目指定版本为 9.15.0）
+- Git
+
+### 获取代码并安装依赖
 
 ```bash
-git clone https://github.com/omar16100/saas_template.git my-saas
-cd my-saas
+git clone https://github.com/Kevin-Ning/emergemerge.git
+cd emergemerge
+
+corepack enable
 pnpm install
+```
+
+### 配置本地环境变量
+
+复制环境变量模板：
+
+**Windows CMD：**
+
+```cmd
+copy .env.example .env.local
+```
+
+**PowerShell：**
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+**Git Bash / macOS / Linux：**
+
+```bash
 cp .env.example .env.local
-# fill in BETTER_AUTH_SECRET at minimum: openssl rand -base64 32
+```
+
+编辑 `.env.local`，本地开发至少确认以下配置：
+
+```dotenv
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_APP_NAME="Emergemerge"
+BETTER_AUTH_URL=http://localhost:3000
+BETTER_AUTH_RP_ID=localhost
+BETTER_AUTH_SECRET=替换为随机生成的32位以上密钥
+```
+
+可以使用 Node.js 生成随机密钥：
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+请勿将真实密钥提交到 Git 仓库。Google OAuth 等可选服务未配置时，不影响基础用户名注册和登录流程。
+
+### 初始化本地数据库
+
+首次启动，或本地 D1 尚未执行项目迁移时，运行：
+
+```bash
+pnpm db:migrate:local
+```
+
+迁移文件位于 `db/migrations/`。当前迁移依次包含基础表、站内消息、用户名及市场功能、需求信息的产品参考链接字段。
+
+已经执行过的迁移不需要手动重复执行；后续数据库结构变更应同步更新 Drizzle schema 和迁移文件。
+
+### 启动开发服务器
+
+```bash
 pnpm dev
 ```
 
-Visit `http://localhost:3000`.
+浏览器访问：
 
-The app boots with degraded features until you fill in credentials (auth needs the secret; Stripe/Resend/Turnstile each fail gracefully if unconfigured).
+[http://localhost:3000](http://localhost:3000)
+
+停止开发服务器后，修改环境变量或数据库配置时，重新启动开发服务器使配置生效。
 
 ---
 
-## Full setup
+## 5. 常用命令
 
-### 1. Prereqs
-- Node 22 (see `.nvmrc`) · pnpm 9 · a Cloudflare account · `wrangler login`
-- Domain added to Cloudflare (can be a subdomain); only required for deploy, not local dev
+| 命令 | 说明 |
+| --- | --- |
+| `pnpm dev` | 启动本地开发服务器 |
+| `pnpm lint` | ESLint 检查 |
+| `pnpm typecheck` | TypeScript 类型检查 |
+| `pnpm test` | 运行 Vitest 单元测试 |
+| `pnpm test:watch` | 以监听模式运行单元测试 |
+| `pnpm test:e2e` | 运行 Playwright 端到端测试 |
+| `pnpm db:generate` | 根据 Drizzle schema 生成数据库迁移 |
+| `pnpm db:migrate:local` | 将迁移应用到本地 D1 |
+| `pnpm db:migrate:preview` | 将迁移应用到 Preview D1 |
+| `pnpm db:migrate:prod` | 将迁移应用到 Production D1 |
+| `pnpm build` | 构建 Next.js 应用 |
+| `pnpm build:worker` | 构建 Cloudflare Worker 产物 |
+| `pnpm preview` | 本地预览 Worker 构建结果 |
 
-### 2. Install
-
-```bash
-pnpm install
-cp .env.example .env.local
-```
-
-### 3. Local secret
-
-```bash
-# Generate a 32+ char secret for Better Auth
-openssl rand -base64 32
-# paste into .env.local → BETTER_AUTH_SECRET
-```
-
-### 4. Create Cloudflare bindings
+提交代码前建议至少执行：
 
 ```bash
-# Databases
-wrangler d1 create saas_db
-wrangler d1 create saas_db_preview
-
-# KV (cache)
-wrangler kv namespace create CACHE
-wrangler kv namespace create CACHE --preview
-
-# R2 buckets (uploads + Next ISR cache, both envs)
-wrangler r2 bucket create saas-uploads
-wrangler r2 bucket create saas-uploads-preview
-wrangler r2 bucket create saas-next-cache
-wrangler r2 bucket create saas-next-cache-preview
-
-# Queues (main + DLQ, both envs)
-wrangler queues create saas-jobs
-wrangler queues create saas-jobs-dlq
-wrangler queues create saas-jobs-preview
-wrangler queues create saas-jobs-preview-dlq
-```
-
-Paste the returned IDs into `wrangler.toml` wherever you see `REPLACE_ME`.
-
-### 5. Secrets per environment
-
-```bash
-# Production
-wrangler secret put BETTER_AUTH_SECRET --env production
-wrangler secret put STRIPE_SECRET_KEY --env production
-wrangler secret put STRIPE_WEBHOOK_SECRET --env production
-wrangler secret put RESEND_API_KEY --env production
-wrangler secret put TURNSTILE_SECRET_KEY --env production
-
-# Preview (repeat with TEST keys)
-wrangler secret put BETTER_AUTH_SECRET --env preview
-wrangler secret put STRIPE_SECRET_KEY --env preview
-# ...etc
-```
-
-Public (`NEXT_PUBLIC_*`) vars are not secrets, so never `wrangler secret` them. `next build` inlines them, so they must be set where you build (`.env.local`, your shell, or the GitHub environment used by `deploy.yml`); the `[env.*.vars]` blocks in `wrangler.toml` only cover runtime reads.
-
-### 6. Database
-
-```bash
-pnpm db:migrate:local    # apply db/migrations locally
-pnpm db:migrate:preview  # apply to preview D1
-pnpm db:migrate:prod     # apply to production D1
-pnpm db:generate         # after editing db/schema: write the next migration, then commit it
-```
-
-If your D1 already has tables from migrations you generated before `0000_initial.sql` was committed, keep your own `db/migrations` history and run `pnpm db:generate` instead of applying it (see `docs/27092026_auth_schema_plan.md`).
-
-`db/schema/auth.ts` must hold every table and field the enabled Better Auth plugins write: Better Auth checks it on every auth request and fails the request on a mismatch. `tests/unit/auth-schema.test.ts` runs the same check, so adding a plugin without its tables fails `pnpm test`.
-
-### 7. Run
-
-```bash
-pnpm dev         # http://localhost:3000
-pnpm build       # next build
-pnpm build:worker # next build + OpenNext worker bundle (.open-next/)
-pnpm preview     # run the built worker locally (after build:worker)
-pnpm typecheck
 pnpm lint
-pnpm test        # vitest
-pnpm test:e2e    # playwright
+pnpm typecheck
+pnpm test
 ```
-
-### 8. Deploy
-
-```bash
-pnpm deploy:preview   # wrangler deploy --env preview
-pnpm run deploy       # wrangler deploy --env production (`pnpm deploy` is a pnpm builtin, so use `run`)
-```
-
-GitHub Actions can do this for you: `.github/workflows/deploy.yml` deploys a preview on every PR and production on merge to `main` once you add repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Create GitHub environments `preview` and `production`, each with at least the variable `NEXT_PUBLIC_APP_URL` plus any other `NEXT_PUBLIC_*` values your build needs; the workflow exports them before building and sets `NEXT_PUBLIC_IS_PREVIEW` itself. Without the secrets the deploy job is skipped and the workflow passes. Secrets are not passed to PRs from forks or Dependabot, so those PRs skip it too.
-
-### 9. Post-deploy checklist
-
-- [ ] Add your domain to CF and route `example.com/*` in `wrangler.toml`
-- [ ] Enable **CF Email Routing** (inbound only: support@, hello@ → your inbox)
-- [ ] Verify your sending domain in **Resend** (DKIM + SPF + DMARC)
-- [ ] Register a **Stripe** webhook endpoint per environment → paste signing secret
-- [ ] Create **Turnstile** site → paste keys
-- [ ] Create **Axiom** dataset + token → set up Cloudflare Logpush job → Axiom
-- [ ] Add site to **Google Search Console** and **Bing Webmaster Tools** → paste verification tokens
-- [ ] Generate `INDEXNOW_KEY` → serve at `/{key}.txt` under `public/`
-- [ ] Create **PostHog** project + **GA4** property → paste IDs
-
-See `docs/setup.md` for verbose version and `todo.md` for the full one-time checklist.
 
 ---
 
-## Environment variables
+## 6. 代码结构
 
-Full list in `.env.example`. Categorized in `docs/setup.md`. The minimum to boot locally: `NEXT_PUBLIC_APP_URL`, `NEXT_PUBLIC_APP_NAME`, `BETTER_AUTH_SECRET`.
-
----
-
-## Project structure
-
-```
+```text
 app/
-  (marketing)/     # SSG/ISR: landing, pricing, blog, legal
-  (auth)/          # sign-in, sign-up, reset
-  (app)/           # SSR, authed dashboard
-  api/             # auth, stripe, indexnow, account, health
-  sitemap.ts  robots.ts  feed.xml/
-components/        # UI + consent + analytics + JSON-LD
-content/blog/      # MDX posts
+  (marketing)/          # 首页、供需市场、信息详情、历史记录占位页
+  (auth)/               # 注册、登录和密码重置页面
+  (app)/                # 需要登录的页面
+    dashboard/          # 个人中心
+    publish/            # 发布供给或需求
+    my-listings/        # 我的发布
+    favorites/          # 我的收藏
+    messages/           # 站内消息
+  api/                  # 认证、市场信息、消息等 API
+
+components/             # 共享组件和 UI 组件
 db/
-  schema/          # Drizzle schema (auth, billing, app)
-  repo/            # repository layer: D1 impl today, swappable
-  migrations/      # SQL from `pnpm db:generate`, committed; CI fails if it is out of date
-emails/            # react-email templates
-lib/               # auth, db, stripe, resend, logger, csp, rate-limit, env
-tests/             # unit (vitest) + e2e (playwright)
-docs/              # index, c4model, setup, runbooks/, adr/
+  schema/               # Drizzle 数据模型
+  migrations/           # D1 数据库迁移
+lib/                    # 认证、数据库、环境变量及业务公共逻辑
+public/                 # SVG 等静态资源
+tests/                  # 自动化测试
+docs/                   # 项目补充文档
 ```
 
 ---
 
-## What's included
+## 7. 后续建设方向
 
-- **Auth:** email+password, Google OAuth, magic links, passkeys, 2FA (Better Auth)
-- **Billing:** Stripe hosted Checkout, Customer Portal, webhook with D1 idempotency, Stripe Tax
-- **Email:** Resend outbound + react-email templates (welcome, verify, reset, magic link, deletion)
-- **Bot / abuse:** Turnstile widget on sign-in/sign-up, D1 fixed-window rate limiter helper (both still to be wired into routes, see [Known gaps](#known-gaps))
-- **Security:** route-scoped CSP (static for marketing = SSG-safe, nonce for app), HSTS, X-Frame-Options DENY, no-sniff, strict Referrer-Policy, Permissions-Policy
-- **SEO:** dynamic sitemap, robots (preview `noindex`), RSS, JSON-LD (Organization / WebSite+SearchAction / BreadcrumbList / Article / FAQPage / SoftwareApplication), IndexNow endpoint, `llms.txt`, canonical URLs on blog posts and legal pages, consent-gated GA4 + PostHog, web-vitals → PostHog, Lighthouse report on PRs
-- **Privacy:** consent banner gates analytics, account delete w/ 30-day grace (enqueued; consumer not included yet), account data export to R2
-- **Ops:** structured JSON logging (ship to Axiom with Cloudflare Logpush, see `docs/setup.md`), CI (lint, typecheck, unit tests, migration generation, production build, non-blocking Lighthouse on PRs), opt-in deploy (preview per PR, prod on main), Dependabot
-- **Docs:** C4 diagram, setup, runbooks (D1 escape hatch, backup/restore, Stripe isolation, passkey domain binding), ADR
+以下是后续产品建设方向，不代表当前版本已经具备这些能力：
 
-## Known gaps
+- **报价与交易意向：** 在站内沟通之外，形成结构化报价、还价和交易条件确认流程。
+- **Eravon 交易衔接：** 在双方明确授权后，将已确认的交易条件交接给 Eravon；后续再考虑订单状态和链上记录同步。
+- **Galeed 裁决信息：** 在发生争议时，提供裁决流程与结果的可核验查询入口。
+- **信誉体系：** 基于可验证的交易履约和争议结果沉淀信誉，而不是依据注册资料或未经核验的评价。
+- **安全与社区治理：** 完善消息附件、用户屏蔽、举报和内容治理等能力。
+- **数据统计：** 在数据来源和统计口径可靠后，建设交易、履约和裁决相关统计。
 
-`.github/workflows/ci.yml` installs, lints, typechecks, tests and builds the template on every PR and push to `main`. As of 27 Sep 2026 these parts are scaffolded rather than wired end to end (tracked in `todo.md`):
-
-- Turnstile: the widget renders on sign-in/sign-up, but no route calls `verifyTurnstile` in `lib/turnstile.ts`.
-- Rate limiting: `lib/rate-limit.ts` exists, but no route calls it.
-- Account deletion enqueues a purge job, but no queue consumer processes it.
-- The root layout sets canonical `/`, so pages without their own `alternates.canonical` (pricing, blog index, auth pages) point search engines at the homepage.
-- Billing: the pricing button reads `NEXT_PUBLIC_STRIPE_PRICE_*` while `.env.example` defines `STRIPE_PRICE_*`; the dashboard "Manage billing" form receives the portal URL as JSON instead of being redirected; the webhook records an event before applying it, so a failed apply is not retried.
-
-## Intentionally not included
-
-- Monorepo / Turborepo (flat app; promote only when needed)
-- Multi-tenancy / orgs (single-user model; extension path in ADR)
-- i18n / hreflang
-- Storybook
-- Status page
-- Newsletter
-- Custom ML/AI features
+建设这些能力时，应继续保持信息撮合、资金托管和争议裁决之间的职责边界。
 
 ---
 
-## Philosophy
+## 8. 开发与部署注意事项
 
-Every dependency was picked to **reduce later regret, not to maximize current convenience**:
-
-- Stripe *hosted* Checkout over embedded payment UI → card details are entered on Stripe's page, not yours, and CSP stays simple
-- D1 *with a repo boundary* → cheap today, swappable when you outgrow D1's size limits
-- Flat app *without* a monorepo → no scaffolding tax until you actually have multiple apps
-- Better Auth *without* custom CSRF → one layer, not two that fight each other
-- SSG for SEO pages *always* → crawlers see instant HTML, Google rewards you, cache misses never hit origin
+- 本地开发使用 Wrangler 配置的本地 Cloudflare bindings。涉及 D1 表结构变更时，先检查并执行对应迁移。
+- 部署到 Cloudflare 前，需要在 `wrangler.toml` 中配置真实的 D1、KV、R2、队列资源标识和正式域名；当前仓库配置中的占位值不能直接用于生产部署。
+- 生产环境还需要配置对应的环境变量和 Cloudflare Secrets。不要把生产密钥写入代码或提交到仓库。
+- 不要将 Emergemerge 描述为 Eravon 或 Galeed 的前端控制台；在实际接口、授权和数据同步完成前，三个系统应按独立系统理解。
+- 不要在没有真实链上证据或裁决数据的情况下生成交易记录、裁决记录或公开信誉。
 
 ---
 
 ## License
 
-MIT, see `LICENSE`.
-
-## Contributing
-
-PRs welcome. Before submitting:
-
-```bash
-pnpm lint && pnpm typecheck && pnpm test
-```
-
-Keep the template opinionated: if a feature is "nice to have for some projects", put it in `docs/` as an extension, not in the main template.
+本项目许可证信息以仓库中的 [LICENSE](LICENSE) 文件为准。
