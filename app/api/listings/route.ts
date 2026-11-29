@@ -16,9 +16,13 @@ export async function GET(request: Request) {
   const category = listingCategories.find((item) => item === categoryParam);
   const rows = await repos.listings.listPublic({ query: query || undefined, kind, category, page, limit: 20 });
   const items = await Promise.all(rows.map(async (item) => {
-    const owner = await repos.users.findById(item.ownerId);
+    const [owner, commentCount] = await Promise.all([
+      repos.users.findById(item.ownerId),
+      repos.listingComments.countForListing(item.id),
+    ]);
     return {
       ...item,
+      commentCount,
       owner: owner && !owner.deletedAt ? { id: owner.id, username: owner.username, name: owner.name } : null,
     };
   }));
