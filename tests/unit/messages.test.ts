@@ -1,0 +1,29 @@
+import { describe, expect, it } from "vitest";
+import { createConversationSchema, sendMessageSchema, sortParticipantIds } from "@/lib/messages";
+
+describe("message input validation", () => {
+  it("normalizes recipient email addresses", () => {
+    expect(createConversationSchema.parse({ recipientEmail: "  PERSON@example.com " }).recipientEmail)
+      .toBe("person@example.com");
+  });
+
+  it("rejects invalid recipient email addresses", () => {
+    expect(createConversationSchema.safeParse({ recipientEmail: "not-an-email" }).success).toBe(false);
+  });
+
+  it("trims message text before storing it", () => {
+    expect(sendMessageSchema.parse({ body: "  Hello there  " }).body).toBe("Hello there");
+  });
+
+  it("rejects empty and oversized messages", () => {
+    expect(sendMessageSchema.safeParse({ body: "   " }).success).toBe(false);
+    expect(sendMessageSchema.safeParse({ body: "x".repeat(4001) }).success).toBe(false);
+  });
+});
+
+describe("conversation participant ordering", () => {
+  it("uses the same participant order regardless of who starts the conversation", () => {
+    expect(sortParticipantIds("user-b", "user-a")).toEqual(["user-a", "user-b"]);
+    expect(sortParticipantIds("user-a", "user-b")).toEqual(["user-a", "user-b"]);
+  });
+});
