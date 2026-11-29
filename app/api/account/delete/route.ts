@@ -5,7 +5,6 @@ import { db } from "@/lib/db";
 import { deletionQueue } from "@/db/schema";
 import { repos } from "@/db/repo/d1";
 import { sendDeletionConfirmEmail } from "@/lib/resend";
-import { cfEnv } from "@/lib/cf";
 import { log } from "@/lib/logger";
 
 const GRACE_DAYS = 30;
@@ -23,17 +22,17 @@ export async function POST(req: Request) {
     .values({ userId: session.user.id, requestedAt: now, purgeAt })
     .onConflictDoUpdate({ target: deletionQueue.userId, set: { requestedAt: now, purgeAt } });
 
-  try {
-    const { JOBS } = cfEnv();
-    await JOBS.send({ type: "user.purge", userId: session.user.id, purgeAt: purgeAt.toISOString() });
-  } catch (e) {
-    log.warn("queue_enqueue_failed", { err: String(e) });
-  }
-
+  // This release records the 30-day deletion request in D1. A background
+  // worker for permanent data purging will be added separately.
   await sendDeletionConfirmEmail(session.user.email, purgeAt);
   log.info("account_deletion_requested", { userId: session.user.id, purgeAt: purgeAt.toISOString() });
 
-  return NextResponse.json({ scheduled: true, purgeAt: purgeAt.toISOString() });
+  return NextResponse.json({
+    scheduled: false,
+    requested: true,
+    purgeAt: purgeAt.toISOString(),
+    message: "Account access has been deactivated; permanent data purge is not automated yet.",
+  });
 }
 
 export async function DELETE(req: Request) {
