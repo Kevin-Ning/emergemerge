@@ -37,7 +37,8 @@ export function MessagesClient() {
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);\n  const startedFromListing = useRef(false);
+  const [sending, setSending] = useState(false);
+  const startedFromListing = useRef(false);
 
   const loadConversations = useCallback(async () => {
     const response = await fetch("/api/messages", { cache: "no-store" });
