@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { createConversationSchema, sendMessageSchema, sortParticipantIds } from "@/lib/messages";
+import { createConversationSchema, sendMessageSchema } from "@/lib/messages";
+import { sortParticipantIds } from "@/db/repo/index";
 
 describe("message input validation", () => {
   it("normalizes recipient email addresses", () => {
