@@ -1,6 +1,6 @@
-import { and, count, desc, eq, isNull, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, isNull, like, ne, or } from "drizzle-orm";
 import { db as getDb } from "@/lib/db";
-import { user, subscription, entitlement, stripeEvents, conversation, message } from "@/db/schema";
+import { user, subscription, entitlement, stripeEvents, conversation, message, listing, listingFavorite } from "@/db/schema";
 import { sortParticipantIds, type Repos, type UserRepo, type BillingRepo, type EntitlementRepo, type MessageRepo } from "./index";
 
 const users: UserRepo = {
@@ -89,7 +89,7 @@ const messages: MessageRepo = {
     )).limit(1);
     return rows[0] ?? null;
   },
-  async findOrCreateConversation(userId, recipientId) {
+  async findOrCreateConversation(userId, recipientId, contextTitle) {
     const [participantAId, participantBId] = sortParticipantIds(userId, recipientId);
     const existing = await getDb().select().from(conversation).where(and(
       eq(conversation.participantAId, participantAId),
@@ -97,7 +97,7 @@ const messages: MessageRepo = {
     )).limit(1);
     if (existing[0]) return existing[0];
     await getDb().insert(conversation).values({
-      id: crypto.randomUUID(), participantAId, participantBId, createdAt: new Date(), updatedAt: new Date(),
+      id: crypto.randomUUID(), participantAId, participantBId, contextTitle: contextTitle ?? null, createdAt: new Date(), updatedAt: new Date(),
     }).onConflictDoNothing();
     const created = await getDb().select().from(conversation).where(and(
       eq(conversation.participantAId, participantAId),
@@ -135,4 +135,67 @@ const messages: MessageRepo = {
   },
 };
 
-export const repos: Repos = { users, billing, entitlements, messages };
+
+const listings = {
+  async listPublic(filters: { query?: string; kind?: "supply" | "demand"; category?: string; page: number; limit: number }) {
+    const conditions = [eq(listing.status, "active")];
+    if (filters.kind) conditions.push(eq(listing.kind, filters.kind));
+    if (filters.category) conditions.push(eq(listing.category, filters.category));
+    if (filters.query) {
+      const term = `%${filters.query.replace(/[%_]/g, "\\export const repos: Repos = { users, billing, entitlements, messages };")}%`;
+      conditions.push(or(like(listing.title, term), like(listing.description, term), like(listing.category, term))!);
+    }
+    return getDb().select().from(listing).where(and(...conditions))
+      .orderBy(desc(listing.createdAt)).limit(filters.limit).offset((filters.page - 1) * filters.limit);
+  },
+  async findPublicById(id: string) {
+    const rows = await getDb().select().from(listing).where(and(eq(listing.id, id), eq(listing.status, "active"))).limit(1);
+    return rows[0] ?? null;
+  },
+  async listByOwner(ownerId: string) {
+    return getDb().select().from(listing).where(eq(listing.ownerId, ownerId)).orderBy(desc(listing.updatedAt));
+  },
+  async listFavorites(userId: string) {
+    const rows = await getDb().select({ item: listing }).from(listingFavorite)
+      .innerJoin(listing, eq(listingFavorite.listingId, listing.id))
+      .where(eq(listingFavorite.userId, userId)).orderBy(desc(listingFavorite.createdAt));
+    return rows.map((row) => row.item);
+  },
+  async isFavorite(userId: string, listingId: string) {
+    const rows = await getDb().select({ id: listingFavorite.id }).from(listingFavorite)
+      .where(and(eq(listingFavorite.userId, userId), eq(listingFavorite.listingId, listingId))).limit(1);
+    return rows.length > 0;
+  },
+  async create(input: Omit<typeof listing.$inferInsert, "id" | "createdAt" | "updatedAt" | "status">) {
+    const now = new Date();
+    const rows = await getDb().insert(listing).values({
+      ...input, id: crypto.randomUUID(), status: "active", createdAt: now, updatedAt: now,
+    }).returning();
+    const created = rows[0];
+    if (!created) throw new Error("Could not create listing");
+    return created;
+  },
+  async updateOwned(id: string, ownerId: string, input: Partial<Pick<typeof listing.$inferSelect, "kind" | "title" | "description" | "category" | "location" | "quantity" | "unit" | "priceType" | "priceAmount" | "currency" | "status">>) {
+    const rows = await getDb().update(listing).set({ ...input, updatedAt: new Date() })
+      .where(and(eq(listing.id, id), eq(listing.ownerId, ownerId))).returning();
+    return rows[0] ?? null;
+  },
+  async deleteOwned(id: string, ownerId: string) {
+    const rows = await getDb().delete(listing).where(and(eq(listing.id, id), eq(listing.ownerId, ownerId))).returning({ id: listing.id });
+    return rows.length > 0;
+  },
+  async toggleFavorite(userId: string, listingId: string) {
+    const existing = await getDb().select({ id: listingFavorite.id }).from(listingFavorite)
+      .where(and(eq(listingFavorite.userId, userId), eq(listingFavorite.listingId, listingId))).limit(1);
+    if (existing[0]) {
+      await getDb().delete(listingFavorite).where(eq(listingFavorite.id, existing[0].id));
+      return false;
+    }
+    await getDb().insert(listingFavorite).values({
+      id: crypto.randomUUID(), userId, listingId, createdAt: new Date(),
+    }).onConflictDoNothing();
+    return true;
+  },
+};
+
+export const repos: Repos = { users, billing, entitlements, messages, listings };
