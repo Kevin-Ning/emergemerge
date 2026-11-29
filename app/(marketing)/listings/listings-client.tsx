@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowUpRight, Clock3, MapPin, MessageCircle, Package, Search, Tag } from "lucide-react";
+import { ArrowUpRight, Clock3, LayoutGrid, List as ListIcon, MapPin, MessageCircle, MessageSquare, Package, Search, Tag } from "lucide-react";
 import { listingCategories } from "@/lib/marketplace";
 import { FavoriteButton } from "./favorite-button";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ type ListingItem = {
   currency: string;
   productUrl?: string | null;
   createdAt: string;
+  commentCount?: number;
   owner: { id: string; username: string | null; name: string | null } | null;
 };
 
@@ -62,6 +63,7 @@ export function ListingsClient() {
   const [hasMore, setHasMore] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [viewMode, setViewMode] = useState<"card" | "list">("card");
 
   async function load(nextPage = 1, overrides: Filters = {}) {
     const nextKind = overrides.kind !== undefined ? overrides.kind : kind;
@@ -121,31 +123,33 @@ export function ListingsClient() {
   ];
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-8 sm:py-10">
-      <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground">EMERGEMERGE / MARKETPLACE</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight sm:text-4xl">供需市场</h1>
-          <p className="mt-2 max-w-2xl text-sm leading-6 text-muted-foreground">发现正在寻找的商品、服务与合作机会，也让需要你的人找到你。</p>
+    <div className="mx-auto max-w-7xl px-4 py-4 sm:py-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">EMERGEMERGE / MARKETPLACE</p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-bold tracking-tight">供需市场</h1>
+            <p className="text-xs text-muted-foreground">发现商品、服务与合作机会。</p>
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <Button asChild variant="outline"><Link href="/publish?kind=demand">发布需求</Link></Button>
-          <Button asChild><Link href="/publish?kind=supply">发布供应</Link></Button>
+        <div className="flex shrink-0 flex-wrap gap-2">
+          <Button asChild size="sm" variant="outline"><Link href="/publish?kind=demand">发布需求</Link></Button>
+          <Button asChild size="sm"><Link href="/publish?kind=supply">发布供应</Link></Button>
         </div>
       </div>
 
-      <form onSubmit={applyFilters} className="mt-7 rounded-2xl border bg-card p-3 shadow-sm sm:p-4">
+      <form onSubmit={applyFilters} className="mt-4 rounded-xl border bg-card p-3 shadow-sm">
         <div className="flex flex-col gap-3 sm:flex-row">
           <div className="relative min-w-0 flex-1">
             <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-            <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="搜索商品、服务、规格或关键词" aria-label="搜索供需信息" className="h-12 w-full rounded-xl border border-input bg-background pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
+            <input value={query} onChange={(event) => setQuery(event.target.value)} maxLength={100} placeholder="搜索商品、服务、规格或关键词" aria-label="搜索供需信息" className="h-10 w-full rounded-lg border border-input bg-background pl-10 pr-4 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring" />
           </div>
-          <Button type="submit" disabled={loading} className="h-12 px-7"><Search className="mr-2 h-4 w-4" />搜索市场</Button>
+          <Button type="submit" disabled={loading} className="h-10 px-5 text-sm"><Search className="mr-2 h-4 w-4" />搜索市场</Button>
         </div>
-        <div className="mt-4 flex flex-col gap-3 border-t pt-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
           <div className="flex flex-wrap gap-1.5" aria-label="信息类型筛选">
             {tabs.map((tab) => (
-              <button key={tab.value || "all"} type="button" onClick={() => { setKind(tab.value); void load(1, { kind: tab.value }); }} className={`rounded-full px-4 py-2 text-sm font-medium transition ${kind === tab.value ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"}`}>
+              <button key={tab.value || "all"} type="button" onClick={() => { setKind(tab.value); void load(1, { kind: tab.value }); }} className={`rounded-full px-3 py-1.5 text-xs font-medium transition ${kind === tab.value ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:bg-muted/70 hover:text-foreground"}`}>
                 {tab.label}
               </button>
             ))}
@@ -153,7 +157,7 @@ export function ListingsClient() {
           <label className="flex items-center gap-2 text-xs text-muted-foreground">
             <Tag className="h-3.5 w-3.5" />
             <span>分类</span>
-            <select value={category} onChange={(event) => { setCategory(event.target.value); void load(1, { category: event.target.value }); }} className="h-9 max-w-[220px] rounded-lg border border-input bg-background px-3 text-sm text-foreground">
+            <select value={category} onChange={(event) => { setCategory(event.target.value); void load(1, { category: event.target.value }); }} className="h-8 max-w-[220px] rounded-lg border border-input bg-background px-3 text-sm text-foreground">
               <option value="">全部分类</option>
               {listingCategories.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
@@ -161,12 +165,22 @@ export function ListingsClient() {
         </div>
       </form>
 
-      <div className="mt-7 flex flex-wrap items-center justify-between gap-2">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-semibold">{kind === "demand" ? "正在寻找的需求" : kind === "supply" ? "可供合作的资源" : "最新供需信息"}</h2>
-          <p className="mt-1 text-xs text-muted-foreground">信息由发布者提供，具体规格与交易条件请通过站内消息确认。</p>
+          <h2 className="text-base font-semibold">{kind === "demand" ? "正在寻找的需求" : kind === "supply" ? "可供合作的资源" : "最新供需信息"}</h2>
+          <p className="mt-0.5 text-[11px] text-muted-foreground">信息由发布者提供，具体规格与交易条件请通过站内消息确认。</p>
         </div>
-        <span className="rounded-full bg-muted px-3 py-1.5 text-xs text-muted-foreground">按发布时间排序</span>
+        <div className="flex items-center gap-2">
+          <div className="flex items-center rounded-lg border p-0.5" aria-label="展示方式">
+            <button type="button" aria-label="卡片展示" aria-pressed={viewMode === "card"} onClick={() => setViewMode("card")} className={"inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition " + (viewMode === "card" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
+              <LayoutGrid className="h-3.5 w-3.5" />卡片
+            </button>
+            <button type="button" aria-label="列表展示" aria-pressed={viewMode === "list"} onClick={() => setViewMode("list")} className={"inline-flex h-7 items-center gap-1 rounded-md px-2 text-xs transition " + (viewMode === "list" ? "bg-muted font-medium text-foreground" : "text-muted-foreground hover:text-foreground")}>
+              <ListIcon className="h-3.5 w-3.5" />列表
+            </button>
+          </div>
+          <span className="rounded-full bg-muted px-2.5 py-1 text-[11px] text-muted-foreground">按发布时间排序</span>
+        </div>
       </div>
 
       {error && <p role="alert" className="mt-5 rounded-xl border border-destructive/30 bg-destructive/5 p-3 text-sm text-destructive">{error}</p>}
