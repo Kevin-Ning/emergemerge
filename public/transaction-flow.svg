@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="960" viewBox="0 0 1440 960" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="870" viewBox="0 0 1440 870" role="img" aria-labelledby="title desc">
 <title id="title">emergemerge 供需撮合流程与四层信任保障</title>
 <desc id="desc">五步供需撮合流程，正常结算与争议裁决两条结果路径，以及不依赖身份、信誉从零生长的四层保障：资金隔离、规则透明、第三方裁决、链上可核验。</desc>
 <defs>
@@ -104,46 +104,36 @@
 <text x="1052" y="574" text-anchor="middle" class="body">双方提交证据，由事先选定的 Galeed 判官 / 行会裁决</text>
 <text x="1052" y="600" text-anchor="middle" class="tiny">Eravon 按预先约定的规则执行裁决结果</text>
 
-<!-- Responsibility strip -->
-<rect x="112" y="656" width="1216" height="62" rx="14" fill="#fff" stroke="#dbe5f0"/>
-<rect x="112" y="656" width="12" height="62" rx="6" fill="#2563eb"/>
-<text x="150" y="681" class="tag">RESPONSIBILITIES</text>
-<text x="150" y="703" class="body">emergemerge：发布 · 搜索 · 报价 · 私信</text>
-<path d="M570 671v32" stroke="#dbe5f0" stroke-width="2"/>
-<text x="604" y="693" class="body">Eravon：订单托管 · 资金结算</text>
-<path d="M930 671v32" stroke="#dbe5f0" stroke-width="2"/>
-<text x="964" y="693" class="body">Galeed：判官 / 行会裁决</text>
-
 <!-- Four-layer trust model -->
-<rect x="48" y="752" width="1344" height="176" rx="22" fill="#fff" stroke="#dbe5f0" filter="url(#shadow)"/>
-<text x="80" y="792" class="eyebrow">03 / TRUST BY DESIGN</text>
-<text x="80" y="832" class="guardTitle">四层保障</text>
-<text x="80" y="866" class="guardTitle" fill="#0f766e">不依赖身份，信誉从 0 生长</text>
-<text x="80" y="898" class="guardSub">以规则和可验证履约替代预设身份背书</text>
-<path d="M520 778v124" stroke="#e2e8f0" stroke-width="2"/>
+<rect x="48" y="670" width="1344" height="176" rx="22" fill="#fff" stroke="#dbe5f0" filter="url(#shadow)"/>
+<text x="80" y="710" class="eyebrow">03 / TRUST BY DESIGN</text>
+<text x="80" y="750" class="guardTitle">四层保障</text>
+<text x="80" y="784" class="guardTitle" fill="#0f766e">不依赖身份，信誉从 0 生长</text>
+<text x="80" y="816" class="guardSub">以规则和可验证履约替代预设身份背书</text>
+<path d="M520 696v124" stroke="#e2e8f0" stroke-width="2"/>
 <g>
- <rect x="554" y="780" width="190" height="120" rx="14" fill="#eff6ff"/>
- <circle cx="582" cy="810" r="15" fill="#2563eb"/><text x="582" y="815" text-anchor="middle" class="num">1</text>
- <text x="608" y="816" class="guardHead">资金隔离</text>
- <text x="574" y="850" class="guardBody">每笔订单独立托管</text>
- <text x="574" y="874" class="guardBody">资金不混同</text>
+ <rect x="554" y="698" width="190" height="120" rx="14" fill="#eff6ff"/>
+ <circle cx="582" cy="728" r="15" fill="#2563eb"/><text x="582" y="733" text-anchor="middle" class="num">1</text>
+ <text x="608" y="734" class="guardHead">资金隔离</text>
+ <text x="574" y="768" class="guardBody">每笔订单独立托管</text>
+ <text x="574" y="792" class="guardBody">资金不混同</text>
 
- <rect x="762" y="780" width="190" height="120" rx="14" fill="#ecfdf5"/>
- <circle cx="790" cy="810" r="15" fill="#0d9488"/><text x="790" y="815" text-anchor="middle" class="num">2</text>
- <text x="816" y="816" class="guardHead">规则透明</text>
- <text x="782" y="850" class="guardBody">交易条件事先确认</text>
- <text x="782" y="874" class="guardBody">裁决规则事先约定</text>
+ <rect x="762" y="698" width="190" height="120" rx="14" fill="#ecfdf5"/>
+ <circle cx="790" cy="728" r="15" fill="#0d9488"/><text x="790" y="733" text-anchor="middle" class="num">2</text>
+ <text x="816" y="734" class="guardHead">规则透明</text>
+ <text x="782" y="768" class="guardBody">交易条件事先确认</text>
+ <text x="782" y="792" class="guardBody">裁决规则事先约定</text>
 
- <rect x="970" y="780" width="190" height="120" rx="14" fill="#fff7ed"/>
- <circle cx="998" cy="810" r="15" fill="#ea580c"/><text x="998" y="815" text-anchor="middle" class="num">3</text>
- <text x="1024" y="816" class="guardHead">第三方裁决</text>
- <text x="990" y="850" class="guardBody">争议交由约定判官</text>
- <text x="990" y="874" class="guardBody">避免平台自判</text>
+ <rect x="970" y="698" width="190" height="120" rx="14" fill="#fff7ed"/>
+ <circle cx="998" cy="728" r="15" fill="#ea580c"/><text x="998" y="733" text-anchor="middle" class="num">3</text>
+ <text x="1024" y="734" class="guardHead">第三方裁决</text>
+ <text x="990" y="768" class="guardBody">争议交由约定判官</text>
+ <text x="990" y="792" class="guardBody">避免平台自判</text>
 
- <rect x="1178" y="780" width="190" height="120" rx="14" fill="#f1f5f9"/>
- <circle cx="1206" cy="810" r="15" fill="#475569"/><text x="1206" y="815" text-anchor="middle" class="num">4</text>
- <text x="1232" y="816" class="guardHead">链上可核验</text>
- <text x="1198" y="850" class="guardBody">订单状态与证据留痕</text>
- <text x="1198" y="874" class="guardBody">履约记录可验证</text>
+ <rect x="1178" y="698" width="190" height="120" rx="14" fill="#f1f5f9"/>
+ <circle cx="1206" cy="728" r="15" fill="#475569"/><text x="1206" y="733" text-anchor="middle" class="num">4</text>
+ <text x="1232" y="734" class="guardHead">链上可核验</text>
+ <text x="1198" y="768" class="guardBody">订单状态与证据留痕</text>
+ <text x="1198" y="792" class="guardBody">履约记录可验证</text>
 </g>
 </svg>
