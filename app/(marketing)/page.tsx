@@ -7,6 +7,11 @@ export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
       <section className="space-y-6">
+        <div className="mb-6 flex flex-wrap justify-center gap-3">
+          <Button asChild size="lg"><Link href="/listings"><Search className="mr-2 h-4 w-4" />浏览供需市场</Link></Button>
+          <Button asChild size="lg" variant="outline"><Link href="/publish">发布供给 / 需求 <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
+          <Button asChild size="lg" variant="ghost"><Link href="/messages"><MessageCircle className="mr-2 h-4 w-4" />站内消息</Link></Button>
+        </div>
         <Image
           src="/transaction-flow.svg"
           alt="emergemerge 供需撮合流程：发布需求、发现供应商、沟通报价、Eravon 托管交易、交付验收；发生争议时由 Galeed 判官裁决。底部说明资金隔离、规则透明、第三方裁决和链上可核验四重保障，不依赖身份，信誉从 0 生长。"
@@ -16,11 +21,6 @@ export default function HomePage() {
           priority
           className="h-auto w-full rounded-2xl border bg-white"
         />
-        <div className="flex flex-wrap justify-center gap-3">
-          <Button asChild size="lg"><Link href="/listings"><Search className="mr-2 h-4 w-4" />浏览供需市场</Link></Button>
-          <Button asChild size="lg" variant="outline"><Link href="/publish">发布供给 / 需求 <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-          <Button asChild size="lg" variant="ghost"><Link href="/messages"><MessageCircle className="mr-2 h-4 w-4" />站内消息</Link></Button>
-        </div>
       </section>
 
       <section className="mt-12 grid gap-4 border-t py-8 sm:grid-cols-3">
