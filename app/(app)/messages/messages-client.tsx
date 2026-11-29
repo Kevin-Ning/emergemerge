@@ -62,10 +62,20 @@ export function MessagesClient() {
   }, []);
 
   useEffect(() => {
-    loadConversations()
-      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "无法加载消息"))
-      .finally(() => setLoading(false));
-  }, [loadConversations]);
+    let active = true;
+    fetch("/api/messages", { cache: "no-store" })
+      .then((response) => readJson<{ conversations: ConversationItem[] }>(response))
+      .then((payload) => {
+        if (active) setConversations(payload.conversations);
+      })
+      .catch((cause: unknown) => {
+        if (active) setError(cause instanceof Error ? cause.message : "无法加载消息");
+      })
+      .finally(() => {
+        if (active) setLoading(false);
+      });
+    return () => { active = false; };
+  }, []);
 
   async function startConversation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
