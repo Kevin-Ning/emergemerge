@@ -21,8 +21,8 @@ export default function MarketingLayout({ children }: { children: React.ReactNod
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-8 text-sm text-muted-foreground">
           <span>© {new Date().getFullYear()} {env.NEXT_PUBLIC_APP_NAME}</span>
           <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-            <Link href="https://kaptonia.github.io/docs/dev/eravon-verify.html" target="_blank" rel="noopener noreferrer">Eravon</Link>
-            <Link href="https://kaptonia.github.io/docs/dev/galeed-verify.html" target="_blank" rel="noopener noreferrer">Galeed</Link>
+            <Link href="https://kaptonia.github.io/docs/wiki/eravon.html" target="_blank" rel="noopener noreferrer">Eravon</Link>
+            <Link href="https://kaptonia.github.io/docs/wiki/galeed.html" target="_blank" rel="noopener noreferrer">Galeed</Link>
             <Link href="/privacy">隐私政策</Link>
             <Link href="/terms">使用条款</Link>
             <Link href="/cookies">Cookie</Link>
