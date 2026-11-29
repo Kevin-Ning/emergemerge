@@ -15,6 +15,13 @@
       "when": 1795990000000,
       "tag": "0001_messaging",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1795961266258,
+      "tag": "0002_marketplace_username",
+      "breakpoints": true
     }
   ]
 }
