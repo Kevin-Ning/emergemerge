@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, CheckCircle2, Clock3, FileCheck2, LockKeyhole, MessageCircle, Scale, ShieldCheck } from "lucide-react";
+import { ArrowRight, FileCheck2, LockKeyhole, MessageCircle, Scale, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 const steps = [
