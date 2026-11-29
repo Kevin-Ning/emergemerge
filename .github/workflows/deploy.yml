@@ -54,7 +54,7 @@ jobs:
             echo "::error::NEXT_PUBLIC_APP_URL must be the real workers.dev URL."
             exit 1
           fi
-          if awk '/^\\[env.production\\]/{in_prod=1} in_prod && /REPLACE_WITH_|example.com/{bad=1} END {exit bad ? 0 : 1}' wrangler.toml; then
+          if awk '$0 == "[env.production]" { in_prod=1 } in_prod && /REPLACE_WITH_|example.com/ { bad=1 } END { exit bad ? 0 : 1 }' wrangler.toml; then
             echo "::error::Replace the production D1 ID and workers.dev URL placeholders in wrangler.toml."
             exit 1
           fi
