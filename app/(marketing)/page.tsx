@@ -10,8 +10,9 @@ export default function HomePage() {
         <Image
           src="/transaction-flow.svg"
           alt="emergemerge 供需撮合流程：发布需求、发现供应商、沟通报价、Eravon 托管交易、交付验收；发生争议时由 Galeed 判官裁决。底部说明资金隔离、规则透明、第三方裁决和链上可核验四重保障，不依赖身份，信誉从 0 生长。"
-          width={1536}
-          height={1024}
+          width={1440}
+          height={960}
+          unoptimized
           priority
           className="h-auto w-full rounded-2xl border bg-white"
         />
