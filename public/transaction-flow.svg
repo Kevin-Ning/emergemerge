@@ -1,0 +1,99 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="820" viewBox="0 0 1440 820" role="img" aria-labelledby="title desc">
+<title id="title">emergemerge 供需撮合与交易保障流程</title>
+<desc id="desc">买家发布需求，供应商响应并沟通报价，双方确认后通过 Eravon 托管交易，供应商交付，买家验收；发生争议时由 Galeed 判官依约裁决。底部展示资金隔离、规则事先确定、第三方裁决和链上记录可核验。</desc>
+<defs>
+  <linearGradient id="blue" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#eff6ff"/><stop offset="1" stop-color="#dbeafe"/></linearGradient>
+  <linearGradient id="teal" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ecfdf5"/><stop offset="1" stop-color="#ccfbf1"/></linearGradient>
+  <linearGradient id="orange" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff7ed"/><stop offset="1" stop-color="#ffedd5"/></linearGradient>
+  <filter id="shadow" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="5" stdDeviation="9" flood-color="#1e3a8a" flood-opacity=".08"/></filter>
+  <marker id="arrow" markerWidth="10" markerHeight="10" refX="7" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#6b91c8"/></marker>
+  <style>
+    .h{font:700 24px system-ui,'Noto Sans SC',sans-serif;fill:#172554}.p{font:400 17px system-ui,'Noto Sans SC',sans-serif;fill:#475569}.s{font:600 14px system-ui,'Noto Sans SC',sans-serif;fill:#64748b}.num{font:700 17px system-ui,sans-serif;fill:white}.guard{font:700 18px system-ui,'Noto Sans SC',sans-serif;fill:#172554}.small{font:400 14px system-ui,'Noto Sans SC',sans-serif;fill:#64748b}
+  </style>
+</defs>
+<rect width="1440" height="820" rx="28" fill="#fff"/>
+<text x="48" y="48" class="s" letter-spacing="2">从需求发布到交易结算</text>
+<text x="48" y="82" class="h" font-size="28">供需撮合 → 资金托管 → 交付验收 / 争议裁决</text>
+
+<!-- process cards -->
+<g filter="url(#shadow)">
+ <rect x="40" y="120" width="244" height="240" rx="22" fill="url(#blue)" stroke="#bfdbfe"/>
+ <rect x="326" y="120" width="244" height="240" rx="22" fill="url(#teal)" stroke="#99f6e4"/>
+ <rect x="612" y="120" width="244" height="240" rx="22" fill="url(#blue)" stroke="#bfdbfe"/>
+ <rect x="898" y="120" width="244" height="240" rx="22" fill="url(#teal)" stroke="#99f6e4"/>
+ <rect x="1184" y="120" width="216" height="240" rx="22" fill="url(#blue)" stroke="#bfdbfe"/>
+</g>
+<g>
+ <circle cx="74" cy="158" r="19" fill="#2563eb"/><text x="74" y="164" text-anchor="middle" class="num">1</text>
+ <text x="105" y="166" class="h">发布需求</text>
+ <g transform="translate(110 208)" fill="none" stroke="#2563eb" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><rect x="0" y="0" width="104" height="76" rx="10" fill="#fff" stroke="#93c5fd"/><path d="M20 22h64M20 40h52M20 58h36"/><path d="M83 68l17 17 26-31" stroke="#0d9488"/></g>
+ <text x="162" y="324" text-anchor="middle" class="p">买家说明商品 / 服务</text><text x="162" y="347" text-anchor="middle" class="small">规格 · 数量 · 预算 · 地区</text>
+
+ <circle cx="360" cy="158" r="19" fill="#0d9488"/><text x="360" y="164" text-anchor="middle" class="num">2</text>
+ <text x="391" y="166" class="h">发现供应商</text>
+ <g transform="translate(394 212)" fill="none" stroke="#0d9488" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M0 32l57-30 57 30v8H0z" fill="#fff"/><path d="M12 40v44h90V40M42 84V55h30v29"/><path d="M126 64l23 23m-8-31a24 24 0 1 1-48 0 24 24 0 0 1 48 0z" stroke="#2563eb"/></g>
+ <text x="448" y="324" text-anchor="middle" class="p">供应商浏览并响应</text><text x="448" y="347" text-anchor="middle" class="small">提交报价 / 供给方案</text>
+
+ <circle cx="646" cy="158" r="19" fill="#2563eb"/><text x="646" y="164" text-anchor="middle" class="num">3</text>
+ <text x="677" y="166" class="h">沟通报价</text>
+ <g transform="translate(678 220)" fill="none" stroke="#2563eb" stroke-width="5" stroke-linejoin="round"><path d="M0 5h112a12 12 0 0 1 12 12v44a12 12 0 0 1-12 12H43L20 92V73H12A12 12 0 0 1 0 61z" fill="#fff"/><path d="M22 28h70M22 46h48"/></g>
+ <text x="734" y="324" text-anchor="middle" class="p">站内私信沟通</text><text x="734" y="347" text-anchor="middle" class="small">确认价格 · 条款 · 交付</text>
+
+ <circle cx="932" cy="158" r="19" fill="#0d9488"/><text x="932" y="164" text-anchor="middle" class="num">4</text>
+ <text x="963" y="166" class="h">托管交易</text>
+ <g transform="translate(980 206)" fill="none" stroke="#0d9488" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="M55 0l48 18v35c0 33-22 54-48 67C29 107 7 86 7 53V18z" fill="#fff"/><path d="M31 57l17 17 34-37" stroke="#2563eb"/><rect x="88" y="76" width="55" height="36" rx="8" fill="#fef3c7" stroke="#d97706"/><path d="M99 88h33M99 100h22" stroke="#d97706"/></g>
+ <text x="1020" y="324" text-anchor="middle" class="p">买家核对条款并付款</text><text x="1020" y="347" text-anchor="middle" class="small">货款进入订单独立合约</text>
+
+ <circle cx="1218" cy="158" r="19" fill="#2563eb"/><text x="1218" y="164" text-anchor="middle" class="num">5</text>
+ <text x="1249" y="166" class="h">交付验收</text>
+ <g transform="translate(1242 216)" stroke-linejoin="round" stroke-width="4"><rect x="0" y="20" width="76" height="62" rx="7" fill="#fbbf24" stroke="#d97706"/><path d="M0 40h76M38 20v62" fill="none" stroke="#d97706"/><circle cx="108" cy="57" r="31" fill="#ccfbf1" stroke="#0d9488"/><path d="M93 57l11 11 20-24" fill="none" stroke="#0d9488" stroke-width="6" stroke-linecap="round"/></g>
+ <text x="1292" y="324" text-anchor="middle" class="p">供应商完成交付</text><text x="1292" y="347" text-anchor="middle" class="small">买家验收确认</text>
+</g>
+<!-- arrows -->
+<g fill="none" stroke="#6b91c8" stroke-width="4" marker-end="url(#arrow)"><path d="M288 240h28"/><path d="M574 240h28"/><path d="M860 240h28"/><path d="M1146 240h28"/></g>
+
+<!-- branching -->
+<path d="M1292 370v34H410v34" fill="none" stroke="#6b91c8" stroke-width="3" stroke-linecap="round"/>
+<path d="M1292 370v34H1030v34" fill="none" stroke="#6b91c8" stroke-width="3" stroke-linecap="round"/>
+<g filter="url(#shadow)">
+ <rect x="240" y="440" width="350" height="170" rx="20" fill="url(#teal)" stroke="#99f6e4"/>
+ <rect x="650" y="440" width="350" height="170" rx="20" fill="url(#orange)" stroke="#fed7aa"/>
+ <rect x="1060" y="440" width="350" height="170" rx="20" fill="url(#blue)" stroke="#bfdbfe"/>
+</g>
+<g>
+ <circle cx="286" cy="484" r="19" fill="#0d9488"/><path d="M277 484l7 7 13-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+ <text x="320" y="491" class="h">无争议：正常结算</text>
+ <text x="415" y="536" text-anchor="middle" class="p">买家确认收货后，按约向供应商放款</text>
+ <text x="415" y="565" text-anchor="middle" class="small">无人提出争议时，验收期限届满后可依规则推进</text>
+
+ <circle cx="696" cy="484" r="19" fill="#ea580c"/><text x="696" y="491" text-anchor="middle" font-size="22" font-weight="700" fill="#fff">!</text>
+ <text x="730" y="491" class="h">出现争议</text>
+ <text x="825" y="536" text-anchor="middle" class="p">双方按约提交证据</text>
+ <text x="825" y="565" text-anchor="middle" class="small">进入事先选定的 Galeed 判官 / 行会裁决</text>
+
+ <circle cx="1106" cy="484" r="19" fill="#2563eb"/><path d="M1093 480h26m-13-13v27m-12 0h24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+ <text x="1140" y="491" class="h">依约执行裁决</text>
+ <text x="1235" y="536" text-anchor="middle" class="p">合约按裁决结果分配资金</text>
+ <text x="1235" y="565" text-anchor="middle" class="small">结果与资金流转可在链上核验</text>
+</g>
+<path d="M1006 525h44" stroke="#6b91c8" stroke-width="4" marker-end="url(#arrow)"/>
+
+<!-- role strip -->
+<rect x="240" y="635" width="1170" height="54" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="265" y="669" class="s">各自分工</text>
+<text x="385" y="669" class="guard">emergemerge</text><text x="545" y="669" class="small">供需发布 · 搜索 · 报价 · 私信</text>
+<path d="M790 648v28" stroke="#cbd5e1" stroke-width="2"/>
+<text x="820" y="669" class="guard">Eravon</text><text x="910" y="669" class="small">订单托管 · 资金结算</text>
+<path d="M1090 648v28" stroke="#cbd5e1" stroke-width="2"/>
+<text x="1120" y="669" class="guard">Galeed</text><text x="1200" y="669" class="small">判官裁决</text>
+
+<!-- safeguards -->
+<text x="48" y="740" class="h">交易保障</text>
+<g>
+ <g transform="translate(205 715)"><circle cx="20" cy="20" r="18" fill="#dbeafe"/><path d="M13 18v-5a7 7 0 0 1 14 0v5m-17 0h20v16H10z" fill="none" stroke="#2563eb" stroke-width="2.5"/><text x="52" y="18" class="guard">资金隔离</text><text x="52" y="43" class="small">订单资金独立托管</text></g>
+ <g transform="translate(510 715)"><circle cx="20" cy="20" r="18" fill="#ccfbf1"/><path d="M11 11h18v20H11zM15 17h10M15 23h10" fill="none" stroke="#0d9488" stroke-width="2.5"/><text x="52" y="18" class="guard">规则事先确定</text><text x="52" y="43" class="small">条款、费用与裁决档位先约定</text></g>
+ <g transform="translate(875 715)"><circle cx="20" cy="20" r="18" fill="#ffedd5"/><path d="M8 15h24M20 8v23M11 31h18M13 15l-5 10h10zM27 15l-5 10h10z" fill="none" stroke="#c2410c" stroke-width="2.5"/><text x="52" y="18" class="guard">第三方裁决</text><text x="52" y="43" class="small">由双方认可的判官处理争议</text></g>
+ <g transform="translate(1190 715)"><circle cx="20" cy="20" r="18" fill="#dbeafe"/><path d="M20 7l10 6v14l-10 6-10-6V13zM10 13l10 6 10-6M20 19v14" fill="none" stroke="#2563eb" stroke-width="2.3"/><text x="52" y="18" class="guard">链上可核验</text><text x="52" y="43" class="small">交易状态与结算记录可查</text></g>
+</g>
+<text x="48" y="805" class="small">注：验收期限届满不等于合约自动发起交易，仍需外部账户按协议调用结算。</text>
+</svg>
