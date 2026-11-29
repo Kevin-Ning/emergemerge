@@ -23,7 +23,7 @@ export async function GET() {
       id: conversation.id,
       contextTitle: conversation.contextTitle,
       updatedAt: conversation.updatedAt,
-      otherUser: otherUser ? { id: otherUser.id, name: otherUser.name, image: otherUser.image } : null,
+      otherUser: otherUser ? { id: otherUser.id, name: otherUser.name, username: otherUser.username, image: otherUser.image } : null,
       lastMessage: latestMessages[0] ?? null,
       unreadCount,
     };
@@ -49,6 +49,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "不能给自己发送消息" }, { status: 400 });
   }
 
-  const conversation = await repos.messages.findOrCreateConversation(session.user.id, recipient.id);
+  let contextTitle: string | undefined;
+  if (parsed.data.listingId) {
+    const listing = await repos.listings.findPublicById(parsed.data.listingId);
+    if (!listing) return NextResponse.json({ error: "关联的信息不存在或已关闭" }, { status: 404 });
+    if (listing.ownerId !== recipient.id) return NextResponse.json({ error: "用户名与信息发布者不一致" }, { status: 400 });
+    contextTitle = listing.title;
+  }
+
+  const conversation = await repos.messages.findOrCreateConversation(session.user.id, recipient.id, contextTitle);
   return NextResponse.json({ conversationId: conversation.id }, { status: 201 });
 }
