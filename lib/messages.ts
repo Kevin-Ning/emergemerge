@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const createConversationSchema = z.object({
-  recipientEmail: z.email().trim().toLowerCase(),
+  recipientEmail: z.string().trim().toLowerCase().pipe(z.email()),
 });
 
 export const sendMessageSchema = z.object({
