@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createListingSchema, listingCategories } from "@/lib/marketplace";
+import { createListingCommentSchema, createListingSchema, listingCategories } from "@/lib/marketplace";
 
 const validListing = {
   kind: "supply",
@@ -41,5 +41,16 @@ describe("marketplace listing validation", () => {
 
   it("exports a non-empty category set for the UI", () => {
     expect(listingCategories.length).toBeGreaterThan(0);
+  });
+});
+
+describe("listing comment validation", () => {
+  it("accepts and trims a non-empty comment", () => {
+    expect(createListingCommentSchema.parse({ body: "  Is this available?  " }).body).toBe("Is this available?");
+  });
+
+  it("rejects empty comments and comments over the limit", () => {
+    expect(createListingCommentSchema.safeParse({ body: "   " }).success).toBe(false);
+    expect(createListingCommentSchema.safeParse({ body: "x".repeat(1001) }).success).toBe(false);
   });
 });
