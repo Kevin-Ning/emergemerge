@@ -7,6 +7,16 @@ import { listingCategories } from "@/lib/marketplace";
 import { FavoriteButton } from "./favorite-button";
 import { Button } from "@/components/ui/button";
 
+async function readJson<T>(response: Response): Promise<T> {
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    const message = payload && typeof payload === "object" && "error" in payload && typeof payload.error === "string"
+      ? payload.error : "请求失败";
+    throw new Error(message);
+  }
+  return payload as T;
+}
+
 type ListingItem = {
   id: string;
   kind: "supply" | "demand";
