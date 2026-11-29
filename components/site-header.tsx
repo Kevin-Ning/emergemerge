@@ -1,11 +1,12 @@
+"use client";
+
 import Link from "next/link";
-import { headers } from "next/headers";
 import { env } from "@/lib/env";
-import { getAuth } from "@/lib/auth";
+import { useSession } from "@/lib/auth-client";
 import { SignOutButton } from "@/components/sign-out-button";
 
-export async function SiteHeader() {
-  const session = await getAuth().api.getSession({ headers: await headers() });
+export function SiteHeader() {
+  const { data: session, isPending } = useSession();
   const user = session?.user;
   const accountLabel = user
     ? user.name?.trim() ||
@@ -23,7 +24,10 @@ export async function SiteHeader() {
           <Link href="/listings" className="whitespace-nowrap transition-colors hover:text-primary">供需市场</Link>
           <Link href="/publish" className="whitespace-nowrap transition-colors hover:text-primary">发布信息</Link>
           <Link href="/messages" className="whitespace-nowrap transition-colors hover:text-primary">站内消息</Link>
-          {user ? (
+          <Link href="/history" className="whitespace-nowrap transition-colors hover:text-primary">历史记录</Link>
+          {isPending ? (
+            <span className="h-9 w-16 rounded-md bg-muted/60" aria-label="正在读取登录状态" />
+          ) : user ? (
             <>
               <Link href="/dashboard" className="max-w-32 truncate font-medium text-foreground transition-colors hover:text-primary sm:max-w-48" title={accountLabel ?? undefined}>
                 {accountLabel}
