@@ -1,7 +1,6 @@
 import { NextResponse } from "next/server";
 import { getAuth } from "@/lib/auth";
 import { repos } from "@/db/repo/d1";
-import { cfEnv } from "@/lib/cf";
 import { log } from "@/lib/logger";
 
 export async function POST(req: Request) {
@@ -19,12 +18,14 @@ export async function POST(req: Request) {
     subscription: activeSub,
   };
 
-  const key = `exports/${session.user.id}-${Date.now()}.json`;
-  const { UPLOADS } = cfEnv();
-  await UPLOADS.put(key, JSON.stringify(payload, null, 2), {
-    httpMetadata: { contentType: "application/json" },
-  });
+  const exportName = `emergemerge-account-export-${Date.now()}.json`;
+  log.info("account_export_downloaded", { userId: session.user.id });
 
-  log.info("account_export_created", { userId: session.user.id, key });
-  return NextResponse.json({ key, message: "Export created. Contact support for a signed URL or integrate R2 presigning." });
+  return new Response(JSON.stringify(payload, null, 2), {
+    headers: {
+      "Content-Type": "application/json; charset=utf-8",
+      "Content-Disposition": `attachment; filename="${exportName}"`,
+      "Cache-Control": "private, no-store",
+    },
+  });
 }
