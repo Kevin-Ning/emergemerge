@@ -14,7 +14,7 @@ export function middleware(req: NextRequest) {
   if (dest) return NextResponse.redirect(new URL(dest, req.url), 301);
 
   const isApp = APP_PREFIXES.some((p) => pathname.startsWith(p));
-  const isPreview = process.env.NEXT_PUBLIC_IS_PREVIEW === "true";
+  const isPreview = String(process.env.NEXT_PUBLIC_IS_PREVIEW) === "true";
 
   const res = NextResponse.next();
 
