@@ -1,17 +1,19 @@
 // Repository interface — isolates D1 so Postgres/Turso can slot in by swapping the impl.
 // See docs/runbooks/d1-escape-hatch.md
 
-import type { user, subscription, entitlement, conversation, message } from "@/db/schema";
+import type { user, subscription, entitlement, conversation, message, listing } from "@/db/schema";
 
 type User = typeof user.$inferSelect;
 type Subscription = typeof subscription.$inferSelect;
 type Entitlement = typeof entitlement.$inferSelect;
 type Conversation = typeof conversation.$inferSelect;
 type Message = typeof message.$inferSelect;
+type Listing = typeof listing.$inferSelect;
 
 export interface UserRepo {
   findById(id: string): Promise<User | null>;
   findByEmail(email: string): Promise<User | null>;
+  findByUsername(username: string): Promise<User | null>;
   setStripeCustomerId(userId: string, stripeCustomerId: string): Promise<void>;
   softDelete(userId: string): Promise<void>;
 }
@@ -42,11 +44,23 @@ export function sortParticipantIds(firstId: string, secondId: string): [string, 
 export interface MessageRepo {
   listConversations(userId: string): Promise<Conversation[]>;
   findConversationForUser(conversationId: string, userId: string): Promise<Conversation | null>;
-  findOrCreateConversation(userId: string, recipientId: string): Promise<Conversation>;
+  findOrCreateConversation(userId: string, recipientId: string, contextTitle?: string): Promise<Conversation>;
   listMessages(conversationId: string, limit: number): Promise<Message[]>;
   createMessage(input: { conversationId: string; senderId: string; body: string }): Promise<Message>;
   markRead(conversationId: string, readerId: string): Promise<void>;
   countUnread(conversationId: string, readerId: string): Promise<number>;
+}
+
+export interface ListingRepo {
+  listPublic(filters: { query?: string; kind?: "supply" | "demand"; category?: string; page: number; limit: number }): Promise<Listing[]>;
+  findPublicById(id: string): Promise<Listing | null>;
+  listByOwner(ownerId: string): Promise<Listing[]>;
+  listFavorites(userId: string): Promise<Listing[]>;
+  isFavorite(userId: string, listingId: string): Promise<boolean>;
+  create(input: Omit<Listing, "id" | "createdAt" | "updatedAt" | "status">): Promise<Listing>;
+  updateOwned(id: string, ownerId: string, input: Partial<Pick<Listing, "kind" | "title" | "description" | "category" | "location" | "quantity" | "unit" | "priceType" | "priceAmount" | "currency" | "status">>): Promise<Listing | null>;
+  deleteOwned(id: string, ownerId: string): Promise<boolean>;
+  toggleFavorite(userId: string, listingId: string): Promise<boolean>;
 }
 
 export interface Repos {
@@ -54,4 +68,5 @@ export interface Repos {
   billing: BillingRepo;
   entitlements: EntitlementRepo;
   messages: MessageRepo;
+  listings: ListingRepo;
 }
