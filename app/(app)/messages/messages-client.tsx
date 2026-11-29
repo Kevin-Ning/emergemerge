@@ -78,6 +78,31 @@ export function MessagesClient() {
     return () => { active = false; };
   }, []);
 
+  // Lightweight near-real-time refresh until a push transport is configured.
+  useEffect(() => {
+    const refresh = async () => {
+      try {
+        const response = await fetch("/api/messages", { cache: "no-store" });
+        const payload = await readJson<{ conversations: ConversationItem[] }>(response);
+        setConversations(payload.conversations);
+        if (selectedId) {
+          const messageResponse = await fetch(`/api/messages/${selectedId}`, { cache: "no-store" });
+          const messagePayload = await readJson<{ messages: MessageItem[] }>(messageResponse);
+          setMessages((current) => {
+            const known = new Set(current.map((item) => item.id));
+            const incoming = messagePayload.messages.filter((item) => !known.has(item.id));
+            return incoming.length ? [...current, ...incoming] : current;
+          });
+          await fetch(`/api/messages/${selectedId}`, { method: "PATCH" });
+        }
+      } catch {
+        // A transient refresh failure should not interrupt composing or reading.
+      }
+    };
+    const timer = window.setInterval(refresh, 5000);
+    return () => window.clearInterval(timer);
+  }, [selectedId]);
+
   async function startConversation(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
@@ -156,7 +181,7 @@ export function MessagesClient() {
               <Input required value={recipientUsername} onChange={(event) => setRecipientUsername(event.target.value)} placeholder="对方用户名" aria-label="对方用户名" />
               <Button type="submit" size="icon" aria-label="新建会话"><Plus className="h-4 w-4" /></Button>
             </form>
-            <p className="mt-2 text-xs text-muted-foreground">后续可从需求或供应信息页面直接发起沟通。</p>
+            <p className="mt-2 text-xs text-muted-foreground">也可以从供需信息详情页直接联系发布者。</p>
           </div>
           <div className="max-h-[520px] overflow-y-auto">
             {loading ? <p className="p-5 text-sm text-muted-foreground">正在加载……</p> : conversations.length === 0 ? (
