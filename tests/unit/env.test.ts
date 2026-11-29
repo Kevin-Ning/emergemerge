@@ -28,7 +28,7 @@ describe("envSchema validation", () => {
 
   it("accepts a complete minimal config and applies defaults", () => {
     const env = envSchema.parse({ ...base, RESEND_FROM_EMAIL: "hello@example.com" });
-    expect(env.NEXT_PUBLIC_APP_NAME).toBe("SaaS Template");
+    expect(env.NEXT_PUBLIC_APP_NAME).toBe("Emergemerge");
     expect(env.BETTER_AUTH_RP_ID).toBe("localhost");
   });
 });
