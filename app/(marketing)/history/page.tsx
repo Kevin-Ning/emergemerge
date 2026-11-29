@@ -30,7 +30,7 @@ export default function HistoryPage() {
       <div className="mt-2 flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">链上记录</h1>
-          <p className="mt-2 text-sm leading-6 text-muted-foreground">未来用于查看链上交易、裁决记录和平台数据。相关功能正在规划中。</p>
+          <p className="mt-2 text-sm leading-6 text-muted-foreground">用于查看链上交易、裁决记录和相关统计数据。相关功能待实现。</p>
         </div>
         <span className="rounded-full border bg-muted/40 px-3 py-1.5 text-xs font-medium text-muted-foreground">功能规划中</span>
       </div>
