@@ -1,16 +1,19 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowRight, MessageCircle, Search } from "lucide-react";
+import { ArrowRight, Search } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 export default function HomePage() {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8 sm:py-12">
       <section className="space-y-6">
-        <div className="mb-6 flex flex-wrap justify-center gap-3">
-          <Button asChild size="lg"><Link href="/listings"><Search className="mr-2 h-4 w-4" />浏览供需市场</Link></Button>
-          <Button asChild size="lg" variant="outline"><Link href="/publish">发布供给 / 需求 <ArrowRight className="ml-2 h-4 w-4" /></Link></Button>
-          <Button asChild size="lg" variant="ghost"><Link href="/messages"><MessageCircle className="mr-2 h-4 w-4" />站内消息</Link></Button>
+        <div className="mb-8 flex flex-wrap justify-center gap-5">
+          <Button asChild className="h-20 min-w-[300px] rounded-xl px-10 text-2xl font-bold shadow-lg transition-transform hover:-translate-y-0.5">
+            <Link href="/listings"><Search className="mr-3 h-7 w-7" />浏览供需市场</Link>
+          </Button>
+          <Button asChild size="lg" variant="outline" className="h-20 min-w-[300px] rounded-xl border-2 px-10 text-2xl font-bold shadow-md transition-transform hover:-translate-y-0.5">
+            <Link href="/publish">发布供给 / 需求 <ArrowRight className="ml-3 h-7 w-7" /></Link>
+          </Button>
         </div>
         <Image
           src="/transaction-flow.svg"
