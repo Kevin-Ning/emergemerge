@@ -2,14 +2,13 @@ name: deploy
 on:
   push:
     branches: [main]
-  pull_request:
 
 permissions:
   contents: read
 
 jobs:
-  # Deploys only when the Cloudflare credentials exist, so forks, Dependabot PRs and
-  # fresh copies of the template skip cleanly instead of failing.
+  # Production deploys are enabled only after Cloudflare credentials are added
+  # to the GitHub repository. Pull requests continue to run the separate CI workflow.
   config:
     runs-on: ubuntu-latest
     outputs:
@@ -32,40 +31,42 @@ jobs:
     if: needs.config.outputs.enabled == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    # NEXT_PUBLIC_* values are inlined at build time, so each target gets its own build
-    # with variables from the matching GitHub environment.
-    environment: ${{ github.event_name == 'pull_request' && 'preview' || 'production' }}
+    environment: production
     permissions: { contents: read, deployments: write }
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v7
-      # pnpm version comes from the packageManager field in package.json.
       - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v7
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - name: Export NEXT_PUBLIC_* variables for the build
+      - name: Validate production deployment settings
         env:
           VARS_JSON: ${{ toJSON(vars) }}
-          IS_PREVIEW: ${{ github.event_name == 'pull_request' }}
         run: |
           if ! printf '%s' "$VARS_JSON" | jq -e '.NEXT_PUBLIC_APP_URL // "" | length > 0' > /dev/null; then
-            echo "::error::Set variable NEXT_PUBLIC_APP_URL in the GitHub environment for this deploy."
+            echo "::error::Set NEXT_PUBLIC_APP_URL in the GitHub production environment."
             exit 1
           fi
-          # GITHUB_ENV is line based, so a value with a line break could inject other variables.
+          if printf '%s' "$VARS_JSON" | jq -e '.NEXT_PUBLIC_APP_URL | (contains("REPLACE_") or contains("example.com"))' > /dev/null; then
+            echo "::error::NEXT_PUBLIC_APP_URL must be the real workers.dev URL."
+            exit 1
+          fi
+          if awk '$0 == "[env.production]" { in_prod=1 } in_prod && /REPLACE_WITH_|example.com/ { bad=1 } END { exit bad ? 0 : 1 }' wrangler.toml; then
+            echo "::error::Replace the production D1 ID and workers.dev URL placeholders in wrangler.toml."
+            exit 1
+          fi
           if ! printf '%s' "$VARS_JSON" | jq -e '[to_entries[] | select((.key | startswith("NEXT_PUBLIC_")) and (.value | test("[\\r\\n]")))] | length == 0' > /dev/null; then
             echo "::error::NEXT_PUBLIC_* variables must be single-line."
             exit 1
           fi
           printf '%s' "$VARS_JSON" | jq -r 'to_entries[] | select((.key | startswith("NEXT_PUBLIC_")) and .value != "") | "\(.key)=\(.value)"' >> "$GITHUB_ENV"
-          echo "NEXT_PUBLIC_IS_PREVIEW=$IS_PREVIEW" >> "$GITHUB_ENV"
-      - run: pnpm build:worker
-      - name: Deploy to preview
-        if: github.event_name == 'pull_request'
-        run: pnpm wrangler deploy --env preview
-      - name: Deploy to production
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+          echo "NEXT_PUBLIC_IS_PREVIEW=false" >> "$GITHUB_ENV"
+      - name: Apply production D1 migrations
+        run: pnpm db:migrate:prod
+      - name: Build Cloudflare Worker
+        run: pnpm build:worker
+      - name: Deploy to Cloudflare Workers
         run: pnpm wrangler deploy --env production
