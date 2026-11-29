@@ -52,7 +52,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="py-14 sm:py-16">
+      <section id="protections" className="py-14 sm:py-16">
         <div className="mx-auto mb-8 max-w-2xl text-center">
           <p className="text-sm font-semibold text-muted-foreground">TRANSACTION PROTECTIONS</p>
           <h2 className="mt-2 text-3xl font-bold tracking-tight">保障机制贯穿交易全过程</h2>
