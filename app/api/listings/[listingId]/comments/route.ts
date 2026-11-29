@@ -12,7 +12,10 @@ export async function GET(_request: Request, context: Context) {
   const listing = await repos.listings.findPublicById(listingId);
   if (!listing) return NextResponse.json({ error: "信息不存在或已关闭" }, { status: 404 });
 
-  const rows = await repos.listingComments.listByListing(listingId, 100);
+  const [rows, commentCount] = await Promise.all([
+    repos.listingComments.listByListing(listingId, 100),
+    repos.listingComments.countForListing(listingId),
+  ]);
   const comments = await Promise.all(rows.map(async (comment) => {
     const author = await repos.users.findById(comment.userId);
     return {
@@ -23,7 +26,7 @@ export async function GET(_request: Request, context: Context) {
     };
   }));
 
-  return NextResponse.json({ comments: comments.reverse() });
+  return NextResponse.json({ comments: comments.reverse(), commentCount });
 }
 
 export async function POST(request: Request, context: Context) {
