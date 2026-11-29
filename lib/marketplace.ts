@@ -51,3 +51,7 @@ export const createListingSchema = z.object({
 export const updateListingStatusSchema = z.object({
   status: z.enum(["active", "closed"]),
 });
+
+export const createListingCommentSchema = z.object({
+  body: z.string().trim().min(1, "评论不能为空").max(1000, "评论不能超过 1000 个字符"),
+});
