@@ -11,7 +11,7 @@ Before enabling the GitHub deployment workflow:
 1. Create the production D1 database in Cloudflare. The production database name and ID are configured in `wrangler.toml` under `[env.production.d1_databases]`.
 2. Enable the account's `workers.dev` subdomain. The configured Worker URL is `https://emergemerge-prod.emergemerge.workers.dev`; set this same URL as the GitHub production environment variable `NEXT_PUBLIC_APP_URL`.
 3. Add GitHub repository secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. The API token needs permission to deploy Workers and manage D1 migrations.
-4. Generate a random `BETTER_AUTH_SECRET` of at least 32 characters and add it as a GitHub repository secret. Configure it as a production Worker secret after the first deployment. Never commit the secret to Git.
+4. Generate a random `BETTER_AUTH_SECRET` of at least 32 characters and add it as a GitHub repository secret. The workflow writes it to the production Worker after deployment. Never commit the secret to Git.
 5. The GitHub Actions workflow applies D1 migrations, builds the Worker, and deploys it to the production `workers.dev` hostname.
 
 R2 can be added later for file attachments or persistent incremental cache/ISR. It is not required for the current marketplace listing, account, comment, or messaging functionality.
