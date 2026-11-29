@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, MessageCircle, Plus, Search, Send, UserRound } from "lucide-react";
+import { ArrowLeft, MessageCircle, Search, Send, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -32,8 +32,8 @@ async function readJson<T>(response: Response): Promise<T> {
 export function MessagesClient() {
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<MessageItem[]>([]);
-  const [recipientUsername, setRecipientUsername] = useState("");
   const [draft, setDraft] = useState("");
   const [searchTerm, setSearchTerm] = useState("");
   const [viewFilter, setViewFilter] = useState<"all" | "unread">("all");
@@ -96,23 +96,6 @@ export function MessagesClient() {
     return () => window.clearInterval(timer);
   }, [selectedId]);
 
-  async function startConversation(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setError("");
-    try {
-      const response = await fetch("/api/messages", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipientUsername }),
-      });
-      const payload = await readJson<{ conversationId: string }>(response);
-      setRecipientUsername("");
-      await loadConversations();
-      await openConversation(payload.conversationId);
-    } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "无法创建会话");
-    }
-  }
 
   async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -185,17 +168,13 @@ export function MessagesClient() {
         <aside className={`min-w-0 border-r bg-muted/10 ${selectedId ? "hidden md:block" : "block"}`}>
           <div className="border-b p-4">
             <div className="flex items-center justify-between">
-              <h2 className="font-semibold">会话列表</h2>
+              <div><h2 className="font-semibold">会话列表</h2><p className="mt-1 text-[11px] text-muted-foreground">双击会话进入聊天</p></div>
               <span className="text-xs text-muted-foreground">{conversations.length} 个会话</span>
             </div>
-            <p className="mt-3 mb-2 text-xs font-medium text-muted-foreground">发起新会话</p>
-            <form onSubmit={startConversation} className="flex gap-2">
-              <Input required value={recipientUsername} onChange={(event) => setRecipientUsername(event.target.value)} placeholder="输入用户名，开始联系" aria-label="发起新会话：对方用户名" />
-              <Button type="submit" size="icon" aria-label="新建会话"><Plus className="h-4 w-4" /></Button>
-            </form>
-            <div className="relative mt-3">
+            <p className="mt-3 mb-2 text-xs font-medium text-muted-foreground">搜索已有会话</p>
+            <div className="relative">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="筛选已有会话：用户名、信息或消息" aria-label="筛选已有会话" className="pl-9" />
+              <Input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="搜索联系人、供需信息或消息" aria-label="搜索已有会话" className="pl-9" />
             </div>
             <div className="mt-3 flex gap-1 rounded-xl bg-muted p-1">
               <button type="button" onClick={() => setViewFilter("all")} className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${viewFilter === "all" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}>全部</button>
@@ -208,10 +187,21 @@ export function MessagesClient() {
               <div className="p-7 text-center">
                 <MessageCircle className="mx-auto h-9 w-9 text-muted-foreground/50" />
                 <p className="mt-3 text-sm font-medium">{conversations.length === 0 ? "还没有会话" : "没有匹配的会话"}</p>
-                <p className="mt-1 text-xs leading-5 text-muted-foreground">{conversations.length === 0 ? "从供需信息详情页联系发布者，或输入用户名开始沟通。" : "试试其他关键词，或切换到全部会话。"}</p>
+                <p className="mt-1 text-xs leading-5 text-muted-foreground">{conversations.length === 0 ? "从供需信息详情页联系发布者后，会话会显示在这里。" : "试试其他关键词，或切换到全部会话。"}</p>
               </div>
             ) : filteredConversations.map((item) => (
-              <button key={item.id} type="button" onClick={() => void openConversation(item.id)} className={`w-full border-b px-4 py-4 text-left transition hover:bg-muted/60 ${selectedId === item.id ? "bg-muted" : ""}`}>
+              <button
+                key={item.id}
+                type="button"
+                onClick={(event) => {
+                  setHighlightedId(item.id);
+                  if (event.detail === 0) void openConversation(item.id);
+                }}
+                onDoubleClick={() => void openConversation(item.id)}
+                onTouchEnd={() => void openConversation(item.id)}
+                aria-label={`双击打开与${item.otherUser?.name || item.otherUser?.username || "用户"}的会话`}
+                className={`w-full border-b px-4 py-4 text-left transition hover:bg-muted/60 ${highlightedId === item.id || selectedId === item.id ? "bg-muted" : ""}`}
+              >
                 <div className="flex items-start gap-3">
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-muted"><UserRound className="h-5 w-5 text-muted-foreground" /></span>
                   <span className="min-w-0 flex-1">
@@ -271,7 +261,7 @@ export function MessagesClient() {
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
               <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-muted"><MessageCircle className="h-8 w-8 text-muted-foreground/50" /></div>
               <h2 className="mt-4 font-semibold">选择一个会话</h2>
-              <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">从左侧打开已有会话，或输入对方用户名发起沟通。你可以在这里集中跟进供需线索。</p>
+              <p className="mt-2 max-w-sm text-sm leading-6 text-muted-foreground">在左侧搜索并筛选已有会话，双击即可进入聊天。新的会话可从供需信息详情页发起。</p>
             </div>
           )}
         </section>
