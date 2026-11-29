@@ -267,7 +267,7 @@ docs/                   # 项目补充文档
 ## 8. 开发与部署注意事项
 
 - 本地开发使用 Wrangler 配置的本地 Cloudflare bindings。涉及 D1 表结构变更时，先检查并执行对应迁移。
-- 部署到 Cloudflare 前，需要在 `wrangler.toml` 中配置真实的 D1、KV、R2、队列资源标识和正式域名；当前仓库配置中的占位值不能直接用于生产部署。
+- 首版 Cloudflare 部署使用 Workers、D1 和 `workers.dev` 域名；当前不依赖 R2、KV 或 Queues。生产 D1 ID 和 Worker 域名以 `wrangler.toml` 中的生产环境配置为准。
 - 生产环境还需要配置对应的环境变量和 Cloudflare Secrets。不要把生产密钥写入代码或提交到仓库。
 - 不要将 Emergemerge 描述为 Eravon 或 Galeed 的前端控制台；在实际接口、授权和数据同步完成前，三个系统应按独立系统理解。
 - 不要在没有真实链上证据或裁决数据的情况下生成交易记录、裁决记录或公开信誉。
