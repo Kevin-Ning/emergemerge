@@ -17,6 +17,7 @@ type ListingComment = {
 export function CommentsSection({ listingId }: { listingId: string }) {
   const { data: session, isPending: sessionPending } = useSession();
   const [comments, setComments] = useState<ListingComment[]>([]);
+  const [commentCount, setCommentCount] = useState(0);
   const [body, setBody] = useState("");
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
@@ -25,8 +26,8 @@ export function CommentsSection({ listingId }: { listingId: string }) {
   useEffect(() => {
     let active = true;
     fetch(`/api/listings/${listingId}/comments`, { cache: "no-store" })
-      .then((response) => readApiResponse<{ comments: ListingComment[] }>(response))
-      .then((payload) => { if (active) setComments(payload.comments); })
+      .then((response) => readApiResponse<{ comments: ListingComment[]; commentCount: number }>(response))
+      .then((payload) => { if (active) { setComments(payload.comments); setCommentCount(payload.commentCount); } })
       .catch((cause: unknown) => {
         if (active) setError(cause instanceof Error ? cause.message : "评论加载失败");
       })
@@ -47,6 +48,7 @@ export function CommentsSection({ listingId }: { listingId: string }) {
       });
       const payload = await readApiResponse<{ comment: ListingComment }>(response);
       setComments((current) => [...current, payload.comment]);
+      setCommentCount((current) => current + 1);
       setBody("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "评论发布失败");
@@ -65,7 +67,7 @@ export function CommentsSection({ listingId }: { listingId: string }) {
           </h2>
           <p className="mt-1 text-xs text-muted-foreground">围绕这条供需信息补充问题、规格或合作建议。</p>
         </div>
-        <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{comments.length} 条评论</span>
+        <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{commentCount} 条评论</span>
       </div>
 
       {error && <p role="alert" className="mt-4 rounded-lg border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p>}
@@ -74,7 +76,7 @@ export function CommentsSection({ listingId }: { listingId: string }) {
         {loading ? (
           <p className="py-4 text-center text-sm text-muted-foreground">正在加载评论…</p>
         ) : comments.length === 0 ? (
-          <p className="rounded-xl border border-dashed py-7 text-center text-sm text-muted-foreground">还没有评论，欢迎发表第一条评论。</p>
+          <p className="rounded-xl border border-dashed py-7 text-center text-sm text-muted-foreground">{error ? "暂时无法加载评论，请稍后重试。" : "还没有评论，欢迎发表第一条评论。"}</p>
         ) : comments.map((comment) => (
           <article key={comment.id} className="border-b pb-4 last:border-0 last:pb-0">
             <div className="flex flex-wrap items-center justify-between gap-2">
