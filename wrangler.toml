@@ -40,13 +40,3 @@ binding = "DB"
 database_name = "emergemerge-prod"
 database_id = "49f9864a-3b35-4178-8c2c-2a13f1489334"
 migrations_dir = "db/migrations"
-
-[[env.production.queues.producers]]
-binding = "JOBS"
-queue = "saas-jobs"
-
-[[env.production.queues.consumers]]
-queue = "saas-jobs"
-max_batch_size = 10
-max_batch_timeout = 5
-dead_letter_queue = "saas-jobs-dlq"
