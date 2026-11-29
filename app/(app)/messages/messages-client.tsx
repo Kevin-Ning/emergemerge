@@ -188,13 +188,14 @@ export function MessagesClient() {
               <h2 className="font-semibold">会话列表</h2>
               <span className="text-xs text-muted-foreground">{conversations.length} 个会话</span>
             </div>
-            <form onSubmit={startConversation} className="mt-3 flex gap-2">
-              <Input required value={recipientUsername} onChange={(event) => setRecipientUsername(event.target.value)} placeholder="输入对方用户名" aria-label="对方用户名" />
+            <p className="mt-3 mb-2 text-xs font-medium text-muted-foreground">发起新会话</p>
+            <form onSubmit={startConversation} className="flex gap-2">
+              <Input required value={recipientUsername} onChange={(event) => setRecipientUsername(event.target.value)} placeholder="输入用户名，开始联系" aria-label="发起新会话：对方用户名" />
               <Button type="submit" size="icon" aria-label="新建会话"><Plus className="h-4 w-4" /></Button>
             </form>
             <div className="relative mt-3">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-              <Input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="搜索用户名、信息或消息" aria-label="搜索会话" className="pl-9" />
+              <Input value={searchTerm} onChange={(event) => setSearchTerm(event.target.value)} placeholder="筛选已有会话：用户名、信息或消息" aria-label="筛选已有会话" className="pl-9" />
             </div>
             <div className="mt-3 flex gap-1 rounded-xl bg-muted p-1">
               <button type="button" onClick={() => setViewFilter("all")} className={`flex-1 rounded-lg px-3 py-2 text-xs font-medium transition ${viewFilter === "all" ? "bg-background text-foreground shadow-sm" : "text-muted-foreground"}`}>全部</button>
