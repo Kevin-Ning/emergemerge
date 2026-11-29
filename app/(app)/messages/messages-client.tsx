@@ -150,15 +150,17 @@ export function MessagesClient() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-7 sm:py-9">
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-semibold tracking-[0.18em] text-muted-foreground">EMERGEMERGE / INBOX</p>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight">站内消息</h1>
-          <p className="mt-2 text-sm text-muted-foreground">围绕具体供需信息沟通规格、报价和交付条件。</p>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-[10px] font-semibold tracking-[0.16em] text-muted-foreground">EMERGEMERGE / INBOX</p>
+          <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+            <h1 className="text-2xl font-bold tracking-tight">站内消息</h1>
+            <p className="text-xs text-muted-foreground">围绕供需信息沟通规格、报价和交付条件。</p>
+          </div>
         </div>
-        <div className="rounded-xl border bg-card px-4 py-2.5">
-          <p className="text-xs text-muted-foreground">未读消息</p>
-          <p className="mt-0.5 text-xl font-semibold tabular-nums">{unreadTotal}</p>
+        <div className="flex items-center gap-2 rounded-lg border bg-card px-3 py-2">
+          <span className="text-xs text-muted-foreground">未读消息</span>
+          <span className="text-base font-semibold tabular-nums">{unreadTotal}</span>
         </div>
       </div>
 
