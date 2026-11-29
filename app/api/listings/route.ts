@@ -26,15 +26,20 @@ export async function GET(request: Request) {
 }
 
 export async function POST(request: Request) {
-  const session = await getAuth().api.getSession({ headers: await headers() });
-  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  try {
+    const session = await getAuth().api.getSession({ headers: await headers() });
+    if (!session) return NextResponse.json({ error: "登录状态已失效，请重新登录" }, { status: 401 });
 
-  const rate = await check({ bucket: "listing-create", subject: session.user.id, limit: 10, windowSec: 3600 });
-  if (!rate.ok) return NextResponse.json({ error: "发布过于频繁，请稍后再试" }, { status: 429 });
+    const rate = await check({ bucket: "listing-create", subject: session.user.id, limit: 10, windowSec: 3600 });
+    if (!rate.ok) return NextResponse.json({ error: "发布过于频繁，请稍后再试" }, { status: 429 });
 
-  const parsed = createListingSchema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return NextResponse.json({ error: "请检查信息标题、描述、分类和价格" }, { status: 400 });
+    const parsed = createListingSchema.safeParse(await request.json().catch(() => null));
+    if (!parsed.success) return NextResponse.json({ error: "请检查信息标题、描述、分类和价格" }, { status: 400 });
 
-  const created = await repos.listings.create({ ...parsed.data, ownerId: session.user.id });
-  return NextResponse.json({ listing: created }, { status: 201 });
+    const created = await repos.listings.create({ ...parsed.data, ownerId: session.user.id });
+    return NextResponse.json({ listing: created }, { status: 201 });
+  } catch (error) {
+    console.error("[POST /api/listings] failed:", error);
+    return NextResponse.json({ error: "发布失败，服务器暂时无法完成请求，请稍后重试" }, { status: 500 });
+  }
 }
