@@ -1,7 +1,7 @@
 import { and, count, desc, eq, isNull, like, ne, or } from "drizzle-orm";
 import { db as getDb } from "@/lib/db";
 import { user, subscription, entitlement, stripeEvents, conversation, message, listing, listingFavorite } from "@/db/schema";
-import { sortParticipantIds, type Repos, type UserRepo, type BillingRepo, type EntitlementRepo, type MessageRepo } from "./index";
+import { sortParticipantIds, type Repos, type UserRepo, type BillingRepo, type EntitlementRepo, type MessageRepo, type ListingRepo } from "./index";
 
 const users: UserRepo = {
   async findById(id) {
@@ -10,6 +10,10 @@ const users: UserRepo = {
   },
   async findByEmail(email) {
     const rows = await getDb().select().from(user).where(eq(user.email, email)).limit(1);
+    return rows[0] ?? null;
+  },
+  async findByUsername(username) {
+    const rows = await getDb().select().from(user).where(eq(user.username, username.toLowerCase())).limit(1);
     return rows[0] ?? null;
   },
   async setStripeCustomerId(userId, stripeCustomerId) {
@@ -97,7 +101,8 @@ const messages: MessageRepo = {
     )).limit(1);
     if (existing[0]) return existing[0];
     await getDb().insert(conversation).values({
-      id: crypto.randomUUID(), participantAId, participantBId, contextTitle: contextTitle ?? null, createdAt: new Date(), updatedAt: new Date(),
+      id: crypto.randomUUID(), participantAId, participantBId, contextTitle: contextTitle ?? null,
+      createdAt: new Date(), updatedAt: new Date(),
     }).onConflictDoNothing();
     const created = await getDb().select().from(conversation).where(and(
       eq(conversation.participantAId, participantAId),
@@ -135,9 +140,8 @@ const messages: MessageRepo = {
   },
 };
 
-
-const listings = {
-  async listPublic(filters: { query?: string; kind?: "supply" | "demand"; category?: string; page: number; limit: number }) {
+const listings: ListingRepo = {
+  async listPublic(filters) {
     const conditions = [eq(listing.status, "active")];
     if (filters.kind) conditions.push(eq(listing.kind, filters.kind));
     if (filters.category) conditions.push(eq(listing.category, filters.category));
@@ -148,25 +152,26 @@ const listings = {
     return getDb().select().from(listing).where(and(...conditions))
       .orderBy(desc(listing.createdAt)).limit(filters.limit).offset((filters.page - 1) * filters.limit);
   },
-  async findPublicById(id: string) {
-    const rows = await getDb().select().from(listing).where(and(eq(listing.id, id), eq(listing.status, "active"))).limit(1);
+  async findPublicById(id) {
+    const rows = await getDb().select().from(listing)
+      .where(and(eq(listing.id, id), eq(listing.status, "active"))).limit(1);
     return rows[0] ?? null;
   },
-  async listByOwner(ownerId: string) {
+  async listByOwner(ownerId) {
     return getDb().select().from(listing).where(eq(listing.ownerId, ownerId)).orderBy(desc(listing.updatedAt));
   },
-  async listFavorites(userId: string) {
+  async listFavorites(userId) {
     const rows = await getDb().select({ item: listing }).from(listingFavorite)
       .innerJoin(listing, eq(listingFavorite.listingId, listing.id))
       .where(eq(listingFavorite.userId, userId)).orderBy(desc(listingFavorite.createdAt));
     return rows.map((row) => row.item);
   },
-  async isFavorite(userId: string, listingId: string) {
+  async isFavorite(userId, listingId) {
     const rows = await getDb().select({ id: listingFavorite.id }).from(listingFavorite)
       .where(and(eq(listingFavorite.userId, userId), eq(listingFavorite.listingId, listingId))).limit(1);
     return rows.length > 0;
   },
-  async create(input: Omit<typeof listing.$inferSelect, "id" | "createdAt" | "updatedAt" | "status">) {
+  async create(input) {
     const now = new Date();
     const rows = await getDb().insert(listing).values({
       ...input, id: crypto.randomUUID(), status: "active", createdAt: now, updatedAt: now,
@@ -175,16 +180,17 @@ const listings = {
     if (!created) throw new Error("Could not create listing");
     return created;
   },
-  async updateOwned(id: string, ownerId: string, input: Partial<Pick<typeof listing.$inferSelect, "kind" | "title" | "description" | "category" | "location" | "quantity" | "unit" | "priceType" | "priceAmount" | "currency" | "status">>) {
+  async updateOwned(id, ownerId, input) {
     const rows = await getDb().update(listing).set({ ...input, updatedAt: new Date() })
       .where(and(eq(listing.id, id), eq(listing.ownerId, ownerId))).returning();
     return rows[0] ?? null;
   },
-  async deleteOwned(id: string, ownerId: string) {
-    const rows = await getDb().delete(listing).where(and(eq(listing.id, id), eq(listing.ownerId, ownerId))).returning({ id: listing.id });
+  async deleteOwned(id, ownerId) {
+    const rows = await getDb().delete(listing)
+      .where(and(eq(listing.id, id), eq(listing.ownerId, ownerId))).returning({ id: listing.id });
     return rows.length > 0;
   },
-  async toggleFavorite(userId: string, listingId: string) {
+  async toggleFavorite(userId, listingId) {
     const existing = await getDb().select({ id: listingFavorite.id }).from(listingFavorite)
       .where(and(eq(listingFavorite.userId, userId), eq(listingFavorite.listingId, listingId))).limit(1);
     if (existing[0]) {
