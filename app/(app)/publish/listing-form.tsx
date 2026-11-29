@@ -1,10 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, CheckCircle2, Link2, ShieldCheck } from "lucide-react";
 import { listingCategories } from "@/lib/marketplace";
 import { Button } from "@/components/ui/button";
+import { readApiResponse } from "@/lib/client-api";
 
 type Initial = {
   id: string;
@@ -45,16 +46,21 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
   const [productUrl, setProductUrl] = useState(initial?.productUrl ?? "");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [successMessage, setSuccessMessage] = useState("");
+  const [successHref, setSuccessHref] = useState("");
+  const submitting = useRef(false);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
-    if (busy) return;
+    if (busy || submitting.current || successMessage) return;
     setError("");
     if (productUrl.trim() && !getLinkHost(productUrl.trim())) {
       setError("请输入完整的商品网页链接，例如 https://www.amazon.com/...");
       return;
     }
+    submitting.current = true;
     setBusy(true);
+    let completed = false;
     try {
       const response = await fetch(initial ? `/api/listings/${initial.id}` : "/api/listings", {
         method: initial ? "PATCH" : "POST",
@@ -64,14 +70,19 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
           productUrl: kind === "demand" ? productUrl.trim() : "",
         }),
       });
-      const payload = await response.json() as { listing?: { id: string }; error?: string };
-      if (!response.ok) throw new Error(payload.error ?? "保存失败，请检查信息");
-      router.push(initial ? "/my-listings" : `/listings/${payload.listing?.id}`);
+      const payload = await readApiResponse<{ listing?: { id: string } }>(response, "保存失败，请检查信息");
+      if (!payload.listing?.id) {
+        throw new Error("服务器未返回信息编号，请到“我的供需信息”确认是否保存成功。");
+      }
+      setSuccessMessage(initial ? "修改保存成功。" : "发布成功！你的信息已成功发布。");
+      setSuccessHref(initial ? "/my-listings" : `/listings/${payload.listing.id}`);
+      completed = true;
       router.refresh();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "保存失败，请稍后重试");
     } finally {
       setBusy(false);
+      if (!completed) submitting.current = false;
     }
   }
 
@@ -198,10 +209,19 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
         </div>
       </section>
 
+      {successMessage && (
+        <div role="status" aria-live="polite" className="rounded-xl border border-emerald-600/25 bg-emerald-600/5 px-4 py-4">
+          <p className="text-sm font-semibold text-emerald-700 dark:text-emerald-400">{successMessage}</p>
+          <p className="mt-1 text-xs text-muted-foreground">本次操作已完成，请勿重复提交。</p>
+          <Button type="button" size="sm" className="mt-3" onClick={() => router.push(successHref)}>
+            {initial ? "返回我的供需信息" : "查看已发布信息"}
+          </Button>
+        </div>
+      )}
       {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
       <div className="flex flex-col gap-3 rounded-2xl border bg-muted/20 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
         <p className="max-w-xl text-xs leading-5 text-muted-foreground">公开发布的信息会展示给所有访客。不要填写密码、私钥、个人证件号或其他敏感信息。发布后仍可编辑或关闭。</p>
-        <Button type="submit" disabled={busy} className="shrink-0">{busy ? "正在保存…" : initial ? "保存修改" : "发布信息"}</Button>
+        <Button type="submit" disabled={busy || Boolean(successMessage)} className="shrink-0">{busy ? "正在保存…" : successMessage ? "已完成" : initial ? "保存修改" : "发布信息"}</Button>
       </div>
     </form>
   );
