@@ -231,7 +231,7 @@ export function ListingsClient() {
                 <div className="flex items-center gap-1.5">
                   <FavoriteButton listingId={item.id} />
                   <Link href={"/listings/" + item.id + "#comments"} className="inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs text-muted-foreground transition hover:bg-muted hover:text-foreground" aria-label={"查看评论，" + (item.commentCount ?? 0) + " 条"}>
-                    <MessageSquare className="h-3.5 w-3.5" />{item.commentCount ?? 0}
+                    <MessageSquare className="h-3.5 w-3.5" />评论 {item.commentCount ?? 0}
                   </Link>
                   <Button asChild size="sm" variant="outline"><Link href={"/listings/" + item.id}>详情</Link></Button>
                   {contactHref && <Button asChild size="sm"><Link href={contactHref}><MessageCircle className="mr-1.5 h-3.5 w-3.5" />联系</Link></Button>}
