@@ -56,7 +56,6 @@ export const message = sqliteTable("message", {
   index("message_conversation_sender_read_idx").on(t.conversationId, t.senderId, t.readAt),
 ]);
 
-
 export const listing = sqliteTable("listing", {
   id: text("id").primaryKey(),
   ownerId: text("owner_id").notNull().references(() => user.id, { onDelete: "cascade" }),
@@ -70,6 +69,7 @@ export const listing = sqliteTable("listing", {
   priceType: text("price_type").notNull(),
   priceAmount: text("price_amount"),
   currency: text("currency").notNull().default("USD"),
+  productUrl: text("product_url"),
   status: text("status").notNull().default("active"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
   updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),

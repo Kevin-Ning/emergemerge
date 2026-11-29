@@ -19,6 +19,16 @@ describe("marketplace listing validation", () => {
     expect(createListingSchema.parse({ ...validListing, kind: "demand" }).kind).toBe("demand");
   });
 
+  it("accepts an external product reference on a demand listing", () => {
+    const result = createListingSchema.parse({ ...validListing, kind: "demand", productUrl: "https://www.amazon.com/dp/B0EXAMPLE" });
+    expect(result.productUrl).toBe("https://www.amazon.com/dp/B0EXAMPLE");
+  });
+
+  it("rejects non-web product links", () => {
+    expect(createListingSchema.safeParse({ ...validListing, kind: "demand", productUrl: "javascript:alert(1)" }).success).toBe(false);
+    expect(createListingSchema.safeParse({ ...validListing, kind: "demand", productUrl: "file:///etc/passwd" }).success).toBe(false);
+  });
+
   it("rejects unsupported categories and listing types", () => {
     expect(createListingSchema.safeParse({ ...validListing, category: "unknown" }).success).toBe(false);
     expect(createListingSchema.safeParse({ ...validListing, kind: "auction" }).success).toBe(false);

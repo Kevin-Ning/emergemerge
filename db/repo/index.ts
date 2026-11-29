@@ -58,7 +58,7 @@ export interface ListingRepo {
   listFavorites(userId: string): Promise<Listing[]>;
   isFavorite(userId: string, listingId: string): Promise<boolean>;
   create(input: Omit<Listing, "id" | "createdAt" | "updatedAt" | "status">): Promise<Listing>;
-  updateOwned(id: string, ownerId: string, input: Partial<Pick<Listing, "kind" | "title" | "description" | "category" | "location" | "quantity" | "unit" | "priceType" | "priceAmount" | "currency" | "status">>): Promise<Listing | null>;
+  updateOwned(id: string, ownerId: string, input: Partial<Pick<Listing, "kind" | "title" | "description" | "category" | "location" | "quantity" | "unit" | "priceType" | "priceAmount" | "currency" | "productUrl" | "status">>): Promise<Listing | null>;
   deleteOwned(id: string, ownerId: string): Promise<boolean>;
   toggleFavorite(userId: string, listingId: string): Promise<boolean>;
 }
