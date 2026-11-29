@@ -1,8 +1,7 @@
-"use client";
+import type { ReactNode } from "react";
 
-import * as React from "react";
-import { ThemeProvider as NextThemesProvider } from "next-themes";
-
-export function ThemeProvider({ children, ...props }: React.ComponentProps<typeof NextThemesProvider>) {
-  return <NextThemesProvider {...props}>{children}</NextThemesProvider>;
+// The site currently uses a fixed light theme. Avoid injecting a client-side
+// theme bootstrap script until a user-selectable theme is introduced.
+export function ThemeProvider({ children }: { children: ReactNode }) {
+  return <>{children}</>;
 }
