@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { MessageCircle, Plus, Send, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -18,7 +18,7 @@ type ConversationItem = {
   id: string;
   contextTitle: string | null;
   updatedAt: string;
-  otherUser: { id: string; name: string | null; image: string | null } | null;
+  otherUser: { id: string; name: string | null; username?: string | null; image: string | null } | null;
   lastMessage: MessageItem | null;
   unreadCount: number;
 };
@@ -33,11 +33,11 @@ export function MessagesClient() {
   const [conversations, setConversations] = useState<ConversationItem[]>([]);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [messages, setMessages] = useState<MessageItem[]>([]);
-  const [recipientEmail, setRecipientEmail] = useState("");
+  const [recipientUsername, setRecipientUsername] = useState("");
   const [draft, setDraft] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
-  const [sending, setSending] = useState(false);
+  const [sending, setSending] = useState(false);\n  const startedFromListing = useRef(false);
 
   const loadConversations = useCallback(async () => {
     const response = await fetch("/api/messages", { cache: "no-store" });
@@ -84,10 +84,10 @@ export function MessagesClient() {
       const response = await fetch("/api/messages", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ recipientEmail }),
+        body: JSON.stringify({ recipientUsername }),
       });
       const payload = await readJson<{ conversationId: string }>(response);
-      setRecipientEmail("");
+      setRecipientUsername("");
       await loadConversations();
       await openConversation(payload.conversationId);
     } catch (cause) {
@@ -117,6 +117,26 @@ export function MessagesClient() {
     }
   }
 
+  useEffect(() => {
+    if (startedFromListing.current) return;
+    const params = new URLSearchParams(window.location.search);
+    const username = params.get("username");
+    const listingId = params.get("listingId");
+    if (!username) return;
+    startedFromListing.current = true;
+    fetch("/api/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipientUsername: username, ...(listingId ? { listingId } : {}) }),
+    })
+      .then((response) => readJson<{ conversationId: string }>(response))
+      .then(async (payload) => {
+        await loadConversations();
+        await openConversation(payload.conversationId);
+      })
+      .catch((cause: unknown) => setError(cause instanceof Error ? cause.message : "无法发起会话"));
+  }, [loadConversations, openConversation]);
+
   const selected = conversations.find((item) => item.id === selectedId);
 
   return (
@@ -132,7 +152,7 @@ export function MessagesClient() {
           <div className="border-b p-4">
             <h2 className="font-semibold">会话</h2>
             <form onSubmit={startConversation} className="mt-3 flex gap-2">
-              <Input type="email" required value={recipientEmail} onChange={(event) => setRecipientEmail(event.target.value)} placeholder="对方注册邮箱" aria-label="对方注册邮箱" />
+              <Input required value={recipientUsername} onChange={(event) => setRecipientUsername(event.target.value)} placeholder="对方用户名" aria-label="对方用户名" />
               <Button type="submit" size="icon" aria-label="新建会话"><Plus className="h-4 w-4" /></Button>
             </form>
             <p className="mt-2 text-xs text-muted-foreground">后续可从需求或供应信息页面直接发起沟通。</p>
@@ -142,7 +162,7 @@ export function MessagesClient() {
               <div className="p-6 text-center">
                 <MessageCircle className="mx-auto h-8 w-8 text-muted-foreground" />
                 <p className="mt-3 text-sm font-medium">还没有会话</p>
-                <p className="mt-1 text-xs text-muted-foreground">输入对方注册邮箱，开始第一次沟通。</p>
+                <p className="mt-1 text-xs text-muted-foreground">输入对方用户名，开始第一次沟通。</p>
               </div>
             ) : conversations.map((item) => (
               <button key={item.id} type="button" onClick={() => openConversation(item.id)} className={`w-full border-b p-4 text-left transition-colors hover:bg-muted/60 ${selectedId === item.id ? "bg-muted" : ""}`}>
@@ -184,7 +204,7 @@ export function MessagesClient() {
             <div className="flex flex-1 flex-col items-center justify-center p-8 text-center">
               <MessageCircle className="h-12 w-12 text-muted-foreground/50" />
               <h2 className="mt-4 font-semibold">选择一个会话</h2>
-              <p className="mt-2 max-w-sm text-sm text-muted-foreground">从左侧打开已有会话，或输入对方注册邮箱发起沟通。</p>
+              <p className="mt-2 max-w-sm text-sm text-muted-foreground">从左侧打开已有会话，或输入对方用户名发起沟通。</p>
             </div>
           )}
         </section>
