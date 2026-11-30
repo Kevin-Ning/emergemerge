@@ -37,10 +37,8 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const savedCategory = initial?.category ?? "";
-  const initialCategory = listingCategories.includes(savedCategory as (typeof listingCategories)[number])
-    ? savedCategory
-    : listingCategoryGroups["实体商品"][0];
-  const [categoryGroup, setCategoryGroup] = useState<ListingCategoryGroup>(getListingCategoryGroup(initialCategory) ?? "实体商品");
+  const initialCategory = savedCategory || listingCategoryGroups["实体商品"][0];
+  const [categoryGroup, setCategoryGroup] = useState<ListingCategoryGroup>(getListingCategoryGroup(initialCategory) ?? "其他");
   const [category, setCategory] = useState<string>(initialCategory);
   const [location, setLocation] = useState(initial?.location ?? "");
   const [quantity, setQuantity] = useState(initial?.quantity ?? "");
@@ -176,6 +174,9 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
             <div>
               <label className={labelClass} htmlFor="listing-category">二级分类 <span className="text-destructive">*</span></label>
               <select id="listing-category" value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
+                {!listingCategories.includes(category as (typeof listingCategories)[number]) && categoryGroup === "其他" && (
+                  <option value={category}>历史分类（保留原值）：{category}</option>
+                )}
                 {listingCategoryGroups[categoryGroup].map((item) => <option key={item} value={item}>{item}</option>)}
               </select>
             </div>
