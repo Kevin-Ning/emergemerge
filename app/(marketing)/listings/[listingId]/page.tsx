@@ -5,6 +5,7 @@ import { repos } from "@/db/repo/d1";
 import { FavoriteButton } from "../favorite-button";
 import { CommentsSection } from "./comments-section";
 import { Button } from "@/components/ui/button";
+import { formatListingCategory } from "@/lib/marketplace";
 
 type Props = { params: Promise<{ listingId: string }> };
 
@@ -42,7 +43,7 @@ export default async function ListingDetailPage({ params }: Props) {
         <div className="border-b bg-muted/20 px-5 py-5 sm:px-8">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className={item.kind === "supply" ? "rounded-full bg-emerald-500/10 px-3 py-1 font-medium text-emerald-700 dark:text-emerald-300" : "rounded-full bg-blue-500/10 px-3 py-1 font-medium text-blue-700 dark:text-blue-300"}>{item.kind === "supply" ? "供应信息" : "采购需求"}</span>
-            <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground">{item.category}</span>
+            <span className="rounded-full bg-muted px-3 py-1 text-muted-foreground">{formatListingCategory(item.category)}</span>
             {item.location && <span className="inline-flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{item.location}</span>}
           </div>
           <h1 className="mt-4 text-2xl font-bold tracking-tight sm:text-3xl">{item.title}</h1>
