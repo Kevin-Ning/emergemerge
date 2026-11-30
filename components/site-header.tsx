@@ -11,7 +11,6 @@ export function SiteHeader() {
   const [initialCheckTimedOut, setInitialCheckTimedOut] = useState(false);
 
   useEffect(() => {
-    setInitialCheckTimedOut(false);
     if (!isInitialPending) return;
     const timer = window.setTimeout(() => setInitialCheckTimedOut(true), 2500);
     return () => window.clearTimeout(timer);
