@@ -101,7 +101,8 @@ export function MessagesClient() {
 
             if (incoming.length > 0) {
               setMessages((current) => {
-                const merged = new Map(current.map((item) => [item.id, item]));
+                const merged = new Map<string, MessageItem>();
+                for (const item of current) merged.set(item.id, item);
                 for (const item of incoming) merged.set(item.id, item);
                 return Array.from(merged.values()).sort((a, b) =>
                   new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
