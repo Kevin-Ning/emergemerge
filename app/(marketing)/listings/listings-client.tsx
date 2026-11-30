@@ -80,7 +80,8 @@ export function ListingsClient() {
     setError("");
     const params = new URLSearchParams({ page: String(nextPage) });
     if (nextKind) params.set("kind", nextKind);
-    if (nextCategory) params.set("category", nextCategory);\n    else if (nextCategoryGroup) params.set("categoryGroup", nextCategoryGroup);
+    if (nextCategory) params.set("category", nextCategory);
+    else if (nextCategoryGroup) params.set("categoryGroup", nextCategoryGroup);
     if (nextQuery.trim()) params.set("q", nextQuery.trim());
     try {
       const payload = await readJson<{ items: ListingItem[]; hasMore: boolean }>(
@@ -101,9 +102,11 @@ export function ListingsClient() {
     const params = new URLSearchParams({ page: "1" });
     const initialKind = searchParams.get("kind");
     const initialCategory = searchParams.get("category");
+    const initialCategoryGroup = searchParams.get("categoryGroup");
     const initialQuery = searchParams.get("q");
     if (initialKind === "supply" || initialKind === "demand") params.set("kind", initialKind);
-    if (initialCategory) params.set("category", initialCategory);\n    else if (initialCategoryGroup && isListingCategoryGroup(initialCategoryGroup)) params.set("categoryGroup", initialCategoryGroup);
+    if (initialCategory) params.set("category", initialCategory);
+    else if (initialCategoryGroup && isListingCategoryGroup(initialCategoryGroup)) params.set("categoryGroup", initialCategoryGroup);
     if (initialQuery) params.set("q", initialQuery.slice(0, 100));
     fetch(`/api/listings?${params.toString()}`, { cache: "no-store" })
       .then(readJson<{ items: ListingItem[]; hasMore: boolean }>)
