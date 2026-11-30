@@ -54,6 +54,7 @@ export function MessagesClient() {
 
   const openConversation = useCallback(async (conversationId: string) => {
     setSelectedId(conversationId);
+    setMessages([]);
     setError("");
     try {
       const response = await fetch(`/api/messages/${conversationId}`, { cache: "no-store" });
