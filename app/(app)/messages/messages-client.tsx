@@ -41,6 +41,13 @@ export function MessagesClient() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const startedFromListing = useRef(false);
+  const refreshing = useRef(false);
+  const messagesRef = useRef<MessageItem[]>([]);
+  const messagesContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const loadConversations = useCallback(async () => {
     const response = await fetch("/api/messages", { cache: "no-store" });
@@ -50,11 +57,12 @@ export function MessagesClient() {
 
   const openConversation = useCallback(async (conversationId: string) => {
     setSelectedId(conversationId);
+    setMessages([]);
     setError("");
     try {
       const response = await fetch(`/api/messages/${conversationId}`, { cache: "no-store" });
       const payload = await readJson<{ messages: MessageItem[] }>(response);
-      setMessages([...payload.messages].reverse());
+      setMessages(payload.messages);
       await fetch(`/api/messages/${conversationId}`, { method: "PATCH" });
       setConversations((current) => current.map((item) => item.id === conversationId ? { ...item, unreadCount: 0 } : item));
     } catch (cause) {
@@ -74,27 +82,68 @@ export function MessagesClient() {
 
   useEffect(() => {
     const refresh = async () => {
+      if (document.visibilityState !== "visible" || refreshing.current) return;
+      refreshing.current = true;
       try {
+        // The conversation list already contains each conversation's latest message.
+        // Only fetch the full message history when that preview has actually changed.
         const response = await fetch("/api/messages", { cache: "no-store" });
         const payload = await readJson<{ conversations: ConversationItem[] }>(response);
         setConversations(payload.conversations);
+
         if (selectedId) {
-          const messageResponse = await fetch(`/api/messages/${selectedId}`, { cache: "no-store" });
-          const messagePayload = await readJson<{ messages: MessageItem[] }>(messageResponse);
-          setMessages((current) => {
-            const known = new Set(current.map((item) => item.id));
+          const selectedConversation = payload.conversations.find((item) => item.id === selectedId);
+          const remoteLatest = selectedConversation?.lastMessage;
+          const localMessages = messagesRef.current;
+          const localLatest = localMessages[localMessages.length - 1];
+
+          if (remoteLatest && remoteLatest.id !== localLatest?.id) {
+            const messageResponse = await fetch(`/api/messages/${selectedId}`, { cache: "no-store" });
+            const messagePayload = await readJson<{ messages: MessageItem[] }>(messageResponse);
+            const known = new Set(messagesRef.current.map((item) => item.id));
             const incoming = messagePayload.messages.filter((item) => !known.has(item.id));
-            return incoming.length ? [...current, ...incoming.reverse()] : current;
-          });
-          await fetch(`/api/messages/${selectedId}`, { method: "PATCH" });
+
+            if (incoming.length > 0) {
+              setMessages((current) => {
+                const merged = new Map<string, MessageItem>();
+                for (const item of current) merged.set(item.id, item);
+                for (const item of incoming) merged.set(item.id, item);
+                return Array.from(merged.values()).sort((a, b) =>
+                  new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime()
+                  || a.id.localeCompare(b.id)
+                );
+              });
+
+              const otherUserId = selectedConversation?.otherUser?.id;
+              if (otherUserId && incoming.some((item) => item.senderId === otherUserId)) {
+                await fetch(`/api/messages/${selectedId}`, { method: "PATCH" });
+                setConversations((current) => current.map((item) =>
+                  item.id === selectedId ? { ...item, unreadCount: 0 } : item
+                ));
+              }
+            }
+          }
         }
       } catch {
         // A transient refresh failure should not interrupt reading or composing.
+      } finally {
+        refreshing.current = false;
       }
     };
-    const timer = window.setInterval(refresh, 5000);
-    return () => window.clearInterval(timer);
+
+    const timer = window.setInterval(() => void refresh(), 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
   }, [selectedId]);
+
+  useEffect(() => {
+    const container = messagesContainerRef.current;
+    if (container) container.scrollTo({ top: container.scrollHeight, behavior: "smooth" });
+  }, [selectedId, messages.length]);
+
 
 
   async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
@@ -166,7 +215,7 @@ export function MessagesClient() {
 
       {error && <p role="alert" className="mb-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
 
-      <div className="grid min-h-[680px] overflow-hidden rounded-2xl border bg-card shadow-sm md:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid h-[min(78vh,860px)] min-h-[620px] overflow-hidden rounded-2xl border bg-card shadow-sm md:grid-cols-[340px_minmax(0,1fr)]">
         <aside className={`min-w-0 border-r bg-muted/10 ${selectedId ? "hidden md:block" : "block"}`}>
           <div className="border-b p-4">
             <div className="flex items-center justify-between">
@@ -222,7 +271,7 @@ export function MessagesClient() {
           </div>
         </aside>
 
-        <section className={`min-w-0 flex-col ${selectedId ? "flex" : "hidden md:flex"}`}>
+        <section className={`min-w-0 min-h-0 flex-col ${selectedId ? "flex" : "hidden md:flex"}`}>
           {selected ? (
             <>
               <div className="flex items-center gap-3 border-b px-4 py-3.5 sm:px-6">
@@ -234,7 +283,7 @@ export function MessagesClient() {
                 </div>
                 {selected.contextTitle && <span className="hidden max-w-[40%] truncate rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground sm:block">{selected.contextTitle}</span>}
               </div>
-              <div className="flex-1 space-y-4 overflow-y-auto bg-background/60 p-4 sm:p-6">
+              <div ref={messagesContainerRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background/60 p-4 sm:p-6">
                 {messages.length === 0 ? (
                   <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
                     <MessageCircle className="h-10 w-10 text-muted-foreground/40" />

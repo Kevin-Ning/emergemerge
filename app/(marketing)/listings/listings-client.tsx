@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Clock3, LayoutGrid, List as ListIcon, MapPin, MessageCircle, MessageSquare, Package, Search, Tag } from "lucide-react";
-import { listingCategories } from "@/lib/marketplace";
+import { formatListingCategory, getListingCategoryGroup, isListingCategoryGroup, listingCategoryGroups, listingCategoryGroupNames, type ListingCategoryGroup } from "@/lib/marketplace";
 import { FavoriteButton } from "./favorite-button";
 import { Button } from "@/components/ui/button";
 
@@ -26,7 +26,7 @@ type ListingItem = {
   owner: { id: string; username: string | null; name: string | null } | null;
 };
 
-type Filters = { kind?: string; category?: string; query?: string };
+type Filters = { kind?: string; category?: string; categoryGroup?: string; query?: string };
 
 async function readJson<T>(response: Response): Promise<T> {
   const payload = await response.json().catch(() => ({}));
@@ -57,7 +57,13 @@ export function ListingsClient() {
   const searchParams = useSearchParams();
   const [items, setItems] = useState<ListingItem[]>([]);
   const [kind, setKind] = useState(searchParams.get("kind") ?? "");
-  const [category, setCategory] = useState(searchParams.get("category") ?? "");
+  const initialSelectedCategory = searchParams.get("category") ?? "";
+  const initialGroupParam = searchParams.get("categoryGroup");
+  const initialSelectedGroup: ListingCategoryGroup | "" = initialGroupParam && isListingCategoryGroup(initialGroupParam)
+    ? initialGroupParam
+    : getListingCategoryGroup(initialSelectedCategory) ?? "";
+  const [categoryGroup, setCategoryGroup] = useState<ListingCategoryGroup | "">(initialSelectedGroup);
+  const [category, setCategory] = useState(initialSelectedCategory);
   const [query, setQuery] = useState(searchParams.get("q") ?? "");
   const [page, setPage] = useState(1);
   const [hasMore, setHasMore] = useState(false);
@@ -68,12 +74,14 @@ export function ListingsClient() {
   async function load(nextPage = 1, overrides: Filters = {}) {
     const nextKind = overrides.kind !== undefined ? overrides.kind : kind;
     const nextCategory = overrides.category !== undefined ? overrides.category : category;
+    const nextCategoryGroup = overrides.categoryGroup !== undefined ? overrides.categoryGroup : categoryGroup;
     const nextQuery = overrides.query !== undefined ? overrides.query : query;
     setLoading(true);
     setError("");
     const params = new URLSearchParams({ page: String(nextPage) });
     if (nextKind) params.set("kind", nextKind);
     if (nextCategory) params.set("category", nextCategory);
+    else if (nextCategoryGroup) params.set("categoryGroup", nextCategoryGroup);
     if (nextQuery.trim()) params.set("q", nextQuery.trim());
     try {
       const payload = await readJson<{ items: ListingItem[]; hasMore: boolean }>(
@@ -94,9 +102,11 @@ export function ListingsClient() {
     const params = new URLSearchParams({ page: "1" });
     const initialKind = searchParams.get("kind");
     const initialCategory = searchParams.get("category");
+    const initialCategoryGroup = searchParams.get("categoryGroup");
     const initialQuery = searchParams.get("q");
     if (initialKind === "supply" || initialKind === "demand") params.set("kind", initialKind);
     if (initialCategory) params.set("category", initialCategory);
+    else if (initialCategoryGroup && isListingCategoryGroup(initialCategoryGroup)) params.set("categoryGroup", initialCategoryGroup);
     if (initialQuery) params.set("q", initialQuery.slice(0, 100));
     fetch(`/api/listings?${params.toString()}`, { cache: "no-store" })
       .then(readJson<{ items: ListingItem[]; hasMore: boolean }>)
@@ -154,14 +164,41 @@ export function ListingsClient() {
               </button>
             ))}
           </div>
-          <label className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
             <Tag className="h-3.5 w-3.5" />
             <span>分类</span>
-            <select value={category} onChange={(event) => { setCategory(event.target.value); void load(1, { category: event.target.value }); }} className="h-8 max-w-[220px] rounded-lg border border-input bg-background px-3 text-sm text-foreground">
+            <select
+              aria-label="一级分类"
+              value={categoryGroup}
+              onChange={(event) => {
+                const nextGroup = event.target.value as ListingCategoryGroup | "";
+                setCategoryGroup(nextGroup);
+                setCategory("");
+                void load(1, { categoryGroup: nextGroup, category: "" });
+              }}
+              className="h-8 max-w-[150px] rounded-lg border border-input bg-background px-2 text-sm text-foreground"
+            >
               <option value="">全部分类</option>
-              {listingCategories.map((item) => <option key={item} value={item}>{item}</option>)}
+              {listingCategoryGroupNames.map((item) => <option key={item} value={item}>{item}</option>)}
             </select>
-          </label>
+            <select
+              aria-label="二级分类"
+              value={category}
+              disabled={!categoryGroup}
+              onChange={(event) => {
+                const nextCategory = event.target.value;
+                setCategory(nextCategory);
+                void load(1, { category: nextCategory });
+              }}
+              className="h-8 max-w-[230px] rounded-lg border border-input bg-background px-2 text-sm text-foreground disabled:opacity-50"
+            >
+              <option value="">全部二级分类</option>
+              {category && categoryGroup && !listingCategoryGroups[categoryGroup].includes(category as never) && (
+                <option value={category}>历史分类：{category}</option>
+              )}
+              {categoryGroup && listingCategoryGroups[categoryGroup].map((item) => <option key={item} value={item}>{item}</option>)}
+            </select>
+          </div>
         </div>
       </form>
 
@@ -208,7 +245,7 @@ export function ListingsClient() {
                   <span className={item.kind === "supply" ? "rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300" : "rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300"}>
                     {item.kind === "supply" ? "供应" : "需求"}
                   </span>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{item.category}</span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{formatListingCategory(item.category)}</span>
                   {item.location && <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{item.location}</span>}
                 </div>
                 <Link href={"/listings/" + item.id} className={(viewMode === "card" ? "mt-3 text-lg leading-7" : "mt-2 text-base leading-6") + " block font-semibold group-hover:text-primary"}>{item.title}</Link>

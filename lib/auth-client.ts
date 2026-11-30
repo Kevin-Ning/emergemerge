@@ -4,6 +4,11 @@ import { twoFactorClient, magicLinkClient, usernameClient } from "better-auth/cl
 
 export const authClient = createAuthClient({
   baseURL: process.env.NEXT_PUBLIC_APP_URL,
+  sessionOptions: {
+    refetchInterval: 0,
+    refetchOnWindowFocus: false,
+    refetchWhenOffline: false,
+  },
   plugins: [usernameClient({ displayUsername: false }), passkeyClient(), twoFactorClient(), magicLinkClient()],
 });
 

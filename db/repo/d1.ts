@@ -1,4 +1,4 @@
-import { and, count, desc, eq, isNull, like, ne, or } from "drizzle-orm";
+import { and, count, desc, eq, inArray, isNull, like, ne, or } from "drizzle-orm";
 import { db as getDb } from "@/lib/db";
 import { user, subscription, entitlement, stripeEvents, conversation, message, listing, listingFavorite, listingComment } from "@/db/schema";
 import { sortParticipantIds, type Repos, type UserRepo, type BillingRepo, type EntitlementRepo, type MessageRepo, type ListingRepo, type ListingCommentRepo } from "./index";
@@ -145,6 +145,7 @@ const listings: ListingRepo = {
     const conditions = [eq(listing.status, "active")];
     if (filters.kind) conditions.push(eq(listing.kind, filters.kind));
     if (filters.category) conditions.push(eq(listing.category, filters.category));
+    else if (filters.categories?.length) conditions.push(inArray(listing.category, [...filters.categories]));
     if (filters.query) {
       const term = `%${filters.query}%`;
       conditions.push(or(like(listing.title, term), like(listing.description, term), like(listing.category, term))!);
