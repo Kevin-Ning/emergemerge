@@ -6,6 +6,7 @@ import { getAuth } from "@/lib/auth";
 import { repos } from "@/db/repo/d1";
 import { Button } from "@/components/ui/button";
 import { ListingActions } from "./listing-actions";
+import { formatListingCategory } from "@/lib/marketplace";
 
 export const metadata = { title: "我的供需信息" };
 
@@ -40,7 +41,7 @@ export default async function MyListingsPage() {
               <article key={item.id} className="rounded-2xl border bg-card p-5 transition hover:border-primary/30 sm:p-6">
                 <div className="flex flex-wrap items-center gap-2 text-xs">
                   <span className={item.kind === "supply" ? "rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-300" : "rounded-full bg-blue-500/10 px-2.5 py-1 text-blue-700 dark:text-blue-300"}>{item.kind === "supply" ? "供应" : "需求"}</span>
-                  <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{item.category}</span>
+                  <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">{formatListingCategory(item.category)}</span>
                   <span className={item.status === "active" ? "rounded-full bg-emerald-500/10 px-2.5 py-1 text-emerald-700 dark:text-emerald-300" : "rounded-full bg-muted px-2.5 py-1 text-muted-foreground"}>{item.status === "active" ? "展示中" : "已关闭"}</span>
                   {productHref && <span className="rounded-full bg-muted px-2.5 py-1 text-muted-foreground">已附商品链接</span>}
                 </div>
