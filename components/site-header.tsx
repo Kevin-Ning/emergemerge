@@ -5,7 +5,8 @@ import { useSession } from "@/lib/auth-client";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export function SiteHeader() {
-  const { data: session, isPending, error } = useSession();
+  const { data: session, isPending, isRefetching, error } = useSession();
+  const isInitialPending = isPending && !isRefetching;
   const user = session?.user;
   const accountLabel = user
     ? user.name?.trim() ||
@@ -24,8 +25,8 @@ export function SiteHeader() {
           <Link href="/publish" className="whitespace-nowrap transition-colors hover:text-primary">发布信息</Link>
           <Link href="/history" className="whitespace-nowrap transition-colors hover:text-primary">链上记录</Link>
           <Link href="/messages" className="whitespace-nowrap transition-colors hover:text-primary">站内消息</Link>
-          {isPending || error ? (
-            <span className="text-xs text-muted-foreground" aria-live="polite">{error ? "登录状态暂不可用" : "正在读取登录状态…"}</span>
+          {isInitialPending ? (
+            <span className="text-xs text-muted-foreground" aria-live="polite">正在读取登录状态…</span>
           ) : user ? (
             <>
               <Link href="/dashboard" className="max-w-32 truncate font-medium text-foreground transition-colors hover:text-primary sm:max-w-48" title={accountLabel ?? undefined}>
