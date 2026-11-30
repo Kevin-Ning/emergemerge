@@ -86,14 +86,34 @@ export const legacyListingCategories = [
 type LegacyListingCategory = (typeof legacyListingCategories)[number];
 type ListingCategory = CategoryGroupValues | LegacyListingCategory;
 
+const legacyCategoryAliases: Partial<Record<LegacyListingCategory, { group: ListingCategoryGroup; category: string }>> = {
+  "原材料": { group: "实体商品", category: "原材料、化工与能源" },
+  "机械设备": { group: "实体商品", category: "机械设备与工业工具" },
+  "电子与零部件": { group: "实体商品", category: "电子元器件与工业零部件" },
+  "农业与食品": { group: "实体商品", category: "食品、饮料与农产品" },
+  "物流与仓储": { group: "线下服务", category: "物流、运输与仓储" },
+};
+
 export const allListingCategories = [
   ...listingCategories,
   ...legacyListingCategories,
 ] as [ListingCategory, ...ListingCategory[]];
 
 export const listingCategoryFilterGroups: Record<ListingCategoryGroup, readonly string[]> = {
-  ...listingCategoryGroups,
-  "其他": [...listingCategoryGroups["其他"], ...legacyListingCategories],
+  "实体商品": [
+    ...listingCategoryGroups["实体商品"],
+    ...legacyListingCategories.filter((category) => legacyCategoryAliases[category]?.group === "实体商品"),
+  ],
+  "数字产品": listingCategoryGroups["数字产品"],
+  "线上服务": listingCategoryGroups["线上服务"],
+  "线下服务": [
+    ...listingCategoryGroups["线下服务"],
+    ...legacyListingCategories.filter((category) => legacyCategoryAliases[category]?.group === "线下服务"),
+  ],
+  "其他": [
+    ...listingCategoryGroups["其他"],
+    ...legacyListingCategories.filter((category) => !legacyCategoryAliases[category]),
+  ],
 };
 
 export function getListingCategoryGroup(category: string): ListingCategoryGroup | undefined {
@@ -101,12 +121,16 @@ export function getListingCategoryGroup(category: string): ListingCategoryGroup 
     (listingCategoryGroups[name] as readonly string[]).includes(category)
   );
   if (group) return group;
+  const alias = legacyCategoryAliases[category as LegacyListingCategory];
+  if (alias) return alias.group;
   return category ? "其他" : undefined;
 }
 
 export function formatListingCategory(category: string): string {
   const group = getListingCategoryGroup(category);
   if (!group) return category;
+  const alias = legacyCategoryAliases[category as LegacyListingCategory];
+  if (alias) return `${alias.group} · ${alias.category}`;
   if (legacyListingCategories.includes(category as LegacyListingCategory)) {
     return `其他 · 历史分类：${category}`;
   }
