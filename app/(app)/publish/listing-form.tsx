@@ -37,7 +37,7 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
   const savedCategory = initial?.category ?? "";
-  const initialCategory = savedCategory || listingCategoryGroups["实体商品"][0];
+  const initialCategory = savedCategory || listingCategoryGroups["实物商品"][0];
   const [categoryGroup, setCategoryGroup] = useState<ListingCategoryGroup>(getListingCategoryGroup(initialCategory) ?? "其他");
   const [category, setCategory] = useState<string>(initialCategory);
   const [location, setLocation] = useState(initial?.location ?? "");
