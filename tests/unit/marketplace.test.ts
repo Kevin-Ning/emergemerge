@@ -8,6 +8,7 @@ import {
   listingCategories,
   listingCategoryGroupNames,
   listingCategoryGroups,
+  listingCategoryFilterGroups,
 } from "@/lib/marketplace";
 
 const validListing = {
@@ -62,6 +63,11 @@ describe("marketplace listing validation", () => {
     expect(createListingSchema.parse({ ...validListing, category: "工业与制造" }).category).toBe("工业与制造");
     expect(getListingCategoryGroup("工业与制造")).toBe("其他");
     expect(formatListingCategory("工业与制造")).toBe("其他 · 历史分类：工业与制造");
+    expect(getListingCategoryGroup("原材料")).toBe("实体商品");
+    expect(formatListingCategory("原材料")).toBe("实体商品 · 原材料、化工与能源");
+    expect(listingCategoryFilterGroups["实体商品"]).toContain("原材料");
+    expect(listingCategoryFilterGroups["线下服务"]).toContain("物流与仓储");
+    expect(listingCategoryFilterGroups["其他"]).toContain("工业与制造");
   });
 
   it("validates fixed prices with up to two decimal places", () => {
