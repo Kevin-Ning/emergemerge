@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 export const listingCategoryGroups = {
-  "实体商品": [
+  "实物商品": [
     "日用消费品",
     "服装、鞋帽与箱包",
     "食品、饮料与农产品",
@@ -87,10 +87,10 @@ type LegacyListingCategory = (typeof legacyListingCategories)[number];
 type ListingCategory = CategoryGroupValues | LegacyListingCategory;
 
 const legacyCategoryAliases: Partial<Record<LegacyListingCategory, { group: ListingCategoryGroup; category: string }>> = {
-  "原材料": { group: "实体商品", category: "原材料、化工与能源" },
-  "机械设备": { group: "实体商品", category: "机械设备与工业工具" },
-  "电子与零部件": { group: "实体商品", category: "电子元器件与工业零部件" },
-  "农业与食品": { group: "实体商品", category: "食品、饮料与农产品" },
+  "原材料": { group: "实物商品", category: "原材料、化工与能源" },
+  "机械设备": { group: "实物商品", category: "机械设备与工业工具" },
+  "电子与零部件": { group: "实物商品", category: "电子元器件与工业零部件" },
+  "农业与食品": { group: "实物商品", category: "食品、饮料与农产品" },
   "物流与仓储": { group: "线下服务", category: "物流、运输与仓储" },
 };
 
@@ -100,9 +100,9 @@ export const allListingCategories = [
 ] as [ListingCategory, ...ListingCategory[]];
 
 export const listingCategoryFilterGroups: Record<ListingCategoryGroup, readonly string[]> = {
-  "实体商品": [
-    ...listingCategoryGroups["实体商品"],
-    ...legacyListingCategories.filter((category) => legacyCategoryAliases[category]?.group === "实体商品"),
+  "实物商品": [
+    ...listingCategoryGroups["实物商品"],
+    ...legacyListingCategories.filter((category) => legacyCategoryAliases[category]?.group === "实物商品"),
   ],
   "数字产品": listingCategoryGroups["数字产品"],
   "线上服务": listingCategoryGroups["线上服务"],
