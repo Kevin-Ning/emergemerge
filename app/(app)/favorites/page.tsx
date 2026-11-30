@@ -5,6 +5,7 @@ import { getAuth } from "@/lib/auth";
 import { repos } from "@/db/repo/d1";
 import { Button } from "@/components/ui/button";
 import { FavoriteButton } from "@/app/(marketing)/listings/favorite-button";
+import { formatListingCategory } from "@/lib/marketplace";
 
 export const metadata = { title: "我的收藏" };
 
@@ -28,7 +29,7 @@ export default async function FavoritesPage() {
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {items.map((item) => (
             <article key={item.id} className="rounded-2xl border p-5">
-              <span className="text-xs text-muted-foreground">{item.kind === "supply" ? "供应" : "需求"} · {item.category}</span>
+              <span className="text-xs text-muted-foreground">{item.kind === "supply" ? "供应" : "需求"} · {formatListingCategory(item.category)}</span>
               <Link href={`/listings/${item.id}`} className="mt-2 block text-lg font-semibold hover:underline">{item.title}</Link>
               <p className="mt-2 line-clamp-3 text-sm leading-6 text-muted-foreground">{item.description}</p>
               <div className="mt-4"><FavoriteButton listingId={item.id} /></div>
