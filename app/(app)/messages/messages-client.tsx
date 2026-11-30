@@ -215,7 +215,7 @@ export function MessagesClient() {
 
       {error && <p role="alert" className="mb-4 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
 
-      <div className="grid min-h-[680px] overflow-hidden rounded-2xl border bg-card shadow-sm md:grid-cols-[340px_minmax(0,1fr)]">
+      <div className="grid h-[min(78vh,860px)] min-h-[620px] overflow-hidden rounded-2xl border bg-card shadow-sm md:grid-cols-[340px_minmax(0,1fr)]">
         <aside className={`min-w-0 border-r bg-muted/10 ${selectedId ? "hidden md:block" : "block"}`}>
           <div className="border-b p-4">
             <div className="flex items-center justify-between">
@@ -271,7 +271,7 @@ export function MessagesClient() {
           </div>
         </aside>
 
-        <section className={`min-w-0 flex-col ${selectedId ? "flex" : "hidden md:flex"}`}>
+        <section className={`min-w-0 min-h-0 flex-col ${selectedId ? "flex" : "hidden md:flex"}`}>
           {selected ? (
             <>
               <div className="flex items-center gap-3 border-b px-4 py-3.5 sm:px-6">
@@ -283,7 +283,7 @@ export function MessagesClient() {
                 </div>
                 {selected.contextTitle && <span className="hidden max-w-[40%] truncate rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground sm:block">{selected.contextTitle}</span>}
               </div>
-              <div ref={messagesContainerRef} className="flex-1 space-y-4 overflow-y-auto bg-background/60 p-4 sm:p-6">
+              <div ref={messagesContainerRef} className="min-h-0 flex-1 space-y-4 overflow-y-auto bg-background/60 p-4 sm:p-6">
                 {messages.length === 0 ? (
                   <div className="flex h-full min-h-[300px] flex-col items-center justify-center text-center">
                     <MessageCircle className="h-10 w-10 text-muted-foreground/40" />
