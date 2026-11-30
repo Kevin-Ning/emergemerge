@@ -41,6 +41,7 @@ export function MessagesClient() {
   const [loading, setLoading] = useState(true);
   const [sending, setSending] = useState(false);
   const startedFromListing = useRef(false);
+  const refreshing = useRef(false);
 
   const loadConversations = useCallback(async () => {
     const response = await fetch("/api/messages", { cache: "no-store" });
@@ -74,6 +75,8 @@ export function MessagesClient() {
 
   useEffect(() => {
     const refresh = async () => {
+      if (document.visibilityState !== "visible" || refreshing.current) return;
+      refreshing.current = true;
       try {
         const response = await fetch("/api/messages", { cache: "no-store" });
         const payload = await readJson<{ conversations: ConversationItem[] }>(response);
@@ -81,20 +84,30 @@ export function MessagesClient() {
         if (selectedId) {
           const messageResponse = await fetch(`/api/messages/${selectedId}`, { cache: "no-store" });
           const messagePayload = await readJson<{ messages: MessageItem[] }>(messageResponse);
-          setMessages((current) => {
-            const known = new Set(current.map((item) => item.id));
-            const incoming = messagePayload.messages.filter((item) => !known.has(item.id));
-            return incoming.length ? [...current, ...incoming.reverse()] : current;
-          });
-          await fetch(`/api/messages/${selectedId}`, { method: "PATCH" });
+          const known = new Set(messages.map((item) => item.id));
+          const incoming = messagePayload.messages.filter((item) => !known.has(item.id));
+          if (incoming.length > 0) {
+            setMessages((current) => {
+              const currentIds = new Set(current.map((item) => item.id));
+              const fresh = incoming.filter((item) => !currentIds.has(item.id));
+              return fresh.length ? [...current, ...fresh.reverse()] : current;
+            });
+            await fetch(`/api/messages/${selectedId}`, { method: "PATCH" });
+          }
         }
       } catch {
         // A transient refresh failure should not interrupt reading or composing.
+      } finally {
+        refreshing.current = false;
       }
     };
-    const timer = window.setInterval(refresh, 5000);
-    return () => window.clearInterval(timer);
-  }, [selectedId]);
+    const timer = window.setInterval(() => void refresh(), 15000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [selectedId, messages]);
 
 
   async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
