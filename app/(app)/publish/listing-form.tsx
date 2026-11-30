@@ -174,7 +174,7 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
             <div>
               <label className={labelClass} htmlFor="listing-category">二级分类 <span className="text-destructive">*</span></label>
               <select id="listing-category" value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
-                {!listingCategories.includes(category as (typeof listingCategories)[number]) && categoryGroup === "其他" && (
+                {!listingCategories.includes(category as (typeof listingCategories)[number]) && (
                   <option value={category}>历史分类（保留原值）：{category}</option>
                 )}
                 {listingCategoryGroups[categoryGroup].map((item) => <option key={item} value={item}>{item}</option>)}
