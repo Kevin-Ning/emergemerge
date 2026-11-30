@@ -4,7 +4,7 @@ import { getAuth } from "@/lib/auth";
 import { repos } from "@/db/repo/d1";
 import { createListingSchema } from "@/lib/marketplace";
 import { check } from "@/lib/rate-limit";
-import { isListingCategoryGroup, listingCategories, listingCategoryGroups } from "@/lib/marketplace";
+import { allListingCategories, isListingCategoryGroup, listingCategoryFilterGroups } from "@/lib/marketplace";
 
 export async function GET(request: Request) {
   const url = new URL(request.url);
@@ -14,9 +14,9 @@ export async function GET(request: Request) {
   const query = (url.searchParams.get("q") ?? "").trim().slice(0, 100);
   const page = Math.max(1, Math.min(1000, Number.parseInt(url.searchParams.get("page") ?? "1", 10) || 1));
   const kind = kindParam === "supply" || kindParam === "demand" ? kindParam : undefined;
-  const category = listingCategories.find((item) => item === categoryParam);
+  const category = allListingCategories.find((item) => item === categoryParam);
   const categoryGroup = categoryGroupParam && isListingCategoryGroup(categoryGroupParam) ? categoryGroupParam : undefined;
-  const categories = category && categoryGroup ? undefined : categoryGroup ? listingCategoryGroups[categoryGroup] : undefined;
+  const categories = category ? undefined : categoryGroup ? listingCategoryFilterGroups[categoryGroup] : undefined;
   const rows = await repos.listings.listPublic({ query: query || undefined, kind, category, categories, page, limit: 20 });
   const items = await Promise.all(rows.map(async (item) => {
     const [owner, commentCount] = await Promise.all([
