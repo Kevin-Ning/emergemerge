@@ -147,7 +147,7 @@ export const createListingSchema = z.object({
   currency: z.enum(["USD", "CNY", "EUR", "JPY"]).default("USD"),
   productUrl: optionalHttpUrl,
 }).superRefine((value, context) => {
-  if (value.priceType === "fixed" && (!value.priceAmount || !/^\\d+(\\.\\d{1,2})?$/.test(value.priceAmount))) {
+  if (value.priceType === "fixed" && (!value.priceAmount || !/^\d+(\.\d{1,2})?$/.test(value.priceAmount))) {
     context.addIssue({ code: "custom", path: ["priceAmount"], message: "固定价格必须填写有效金额，最多两位小数" });
   }
 });
