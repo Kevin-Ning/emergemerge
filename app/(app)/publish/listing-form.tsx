@@ -3,7 +3,7 @@
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowUpRight, CheckCircle2, Link2, ShieldCheck } from "lucide-react";
-import { listingCategories } from "@/lib/marketplace";
+import { getListingCategoryGroup, listingCategories, listingCategoryGroups, listingCategoryGroupNames, type ListingCategoryGroup } from "@/lib/marketplace";
 import { Button } from "@/components/ui/button";
 import { readApiResponse } from "@/lib/client-api";
 
@@ -36,7 +36,12 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
   const [kind, setKind] = useState(initial?.kind ?? defaultKind ?? "supply");
   const [title, setTitle] = useState(initial?.title ?? "");
   const [description, setDescription] = useState(initial?.description ?? "");
-  const [category, setCategory] = useState(initial?.category ?? listingCategories[0]);
+  const savedCategory = initial?.category ?? "";
+  const initialCategory = listingCategories.includes(savedCategory as (typeof listingCategories)[number])
+    ? savedCategory
+    : listingCategoryGroups["实体商品"][0];
+  const [categoryGroup, setCategoryGroup] = useState<ListingCategoryGroup>(getListingCategoryGroup(initialCategory) ?? "实体商品");
+  const [category, setCategory] = useState<string>(initialCategory);
   const [location, setLocation] = useState(initial?.location ?? "");
   const [quantity, setQuantity] = useState(initial?.quantity ?? "");
   const [unit, setUnit] = useState(initial?.unit ?? "");
@@ -152,11 +157,28 @@ export function ListingForm({ initial, defaultKind }: { initial?: Initial; defau
             </div>
           )}
 
-          <div>
-            <label className={labelClass} htmlFor="listing-category">所属分类 <span className="text-destructive">*</span></label>
-            <select id="listing-category" value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
-              {listingCategories.map((item) => <option key={item} value={item}>{item}</option>)}
-            </select>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div>
+              <label className={labelClass} htmlFor="listing-category-group">一级分类 <span className="text-destructive">*</span></label>
+              <select
+                id="listing-category-group"
+                value={categoryGroup}
+                onChange={(event) => {
+                  const nextGroup = event.target.value as ListingCategoryGroup;
+                  setCategoryGroup(nextGroup);
+                  setCategory(listingCategoryGroups[nextGroup][0]);
+                }}
+                className={fieldClass}
+              >
+                {listingCategoryGroupNames.map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
+            <div>
+              <label className={labelClass} htmlFor="listing-category">二级分类 <span className="text-destructive">*</span></label>
+              <select id="listing-category" value={category} onChange={(event) => setCategory(event.target.value)} className={fieldClass}>
+                {listingCategoryGroups[categoryGroup].map((item) => <option key={item} value={item}>{item}</option>)}
+              </select>
+            </div>
           </div>
 
           <div>
