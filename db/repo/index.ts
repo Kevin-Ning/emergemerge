@@ -53,7 +53,7 @@ export interface MessageRepo {
 }
 
 export interface ListingRepo {
-  listPublic(filters: { query?: string; kind?: "supply" | "demand"; category?: string; page: number; limit: number }): Promise<Listing[]>;
+  listPublic(filters: { query?: string; kind?: "supply" | "demand"; category?: string; categories?: readonly string[]; page: number; limit: number }): Promise<Listing[]>;
   findPublicById(id: string): Promise<Listing | null>;
   listByOwner(ownerId: string): Promise<Listing[]>;
   listFavorites(userId: string): Promise<Listing[]>;
