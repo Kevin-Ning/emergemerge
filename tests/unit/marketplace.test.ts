@@ -50,8 +50,8 @@ describe("marketplace listing validation", () => {
   });
 
   it("exports the approved five-level category structure in order", () => {
-    expect(listingCategoryGroupNames).toEqual(["实体商品", "数字产品", "线上服务", "线下服务", "其他"]);
-    expect(listingCategoryGroups["实体商品"][0]).toBe("日用消费品");
+    expect(listingCategoryGroupNames).toEqual(["实物商品", "数字产品", "线上服务", "线下服务", "其他"]);
+    expect(listingCategoryGroups["实物商品"][0]).toBe("日用消费品");
     expect(listingCategoryGroups["数字产品"][0]).toBe("个人软件与应用");
     expect(listingCategoryGroups["线上服务"][0]).toBe("在线教育、培训与个人辅导");
     expect(listingCategoryGroups["线下服务"][0]).toBe("家政、保洁与日常生活服务");
@@ -63,9 +63,9 @@ describe("marketplace listing validation", () => {
     expect(createListingSchema.parse({ ...validListing, category: "工业与制造" }).category).toBe("工业与制造");
     expect(getListingCategoryGroup("工业与制造")).toBe("其他");
     expect(formatListingCategory("工业与制造")).toBe("其他 · 历史分类：工业与制造");
-    expect(getListingCategoryGroup("原材料")).toBe("实体商品");
-    expect(formatListingCategory("原材料")).toBe("实体商品 · 原材料、化工与能源");
-    expect(listingCategoryFilterGroups["实体商品"]).toContain("原材料");
+    expect(getListingCategoryGroup("原材料")).toBe("实物商品");
+    expect(formatListingCategory("原材料")).toBe("实物商品 · 原材料、化工与能源");
+    expect(listingCategoryFilterGroups["实物商品"]).toContain("原材料");
     expect(listingCategoryFilterGroups["线下服务"]).toContain("物流与仓储");
     expect(listingCategoryFilterGroups["其他"]).toContain("工业与制造");
   });
