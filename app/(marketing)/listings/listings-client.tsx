@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { ArrowUpRight, Clock3, LayoutGrid, List as ListIcon, MapPin, MessageCircle, MessageSquare, Package, Search, Tag } from "lucide-react";
-import { getListingCategoryGroup, isListingCategoryGroup, listingCategoryGroups, listingCategoryGroupNames, type ListingCategoryGroup } from "@/lib/marketplace";
+import { formatListingCategory, getListingCategoryGroup, isListingCategoryGroup, listingCategoryGroups, listingCategoryGroupNames, type ListingCategoryGroup } from "@/lib/marketplace";
 import { FavoriteButton } from "./favorite-button";
 import { Button } from "@/components/ui/button";
 
@@ -245,7 +245,7 @@ export function ListingsClient() {
                   <span className={item.kind === "supply" ? "rounded-full bg-emerald-500/10 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300" : "rounded-full bg-blue-500/10 px-3 py-1 text-xs font-semibold text-blue-700 dark:text-blue-300"}>
                     {item.kind === "supply" ? "供应" : "需求"}
                   </span>
-                  <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{item.category}</span>
+                  <span className="rounded-full bg-muted px-3 py-1 text-xs text-muted-foreground">{formatListingCategory(item.category)}</span>
                   {item.location && <span className="ml-auto inline-flex items-center gap-1 text-xs text-muted-foreground"><MapPin className="h-3.5 w-3.5" />{item.location}</span>}
                 </div>
                 <Link href={"/listings/" + item.id} className={(viewMode === "card" ? "mt-3 text-lg leading-7" : "mt-2 text-base leading-6") + " block font-semibold group-hover:text-primary"}>{item.title}</Link>
