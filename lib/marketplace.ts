@@ -2,60 +2,63 @@ import { z } from "zod";
 
 export const listingCategoryGroups = {
   "实体商品": [
+    "日用消费品",
+    "服装、鞋帽与箱包",
+    "食品、饮料与农产品",
+    "家居、家具与家装用品",
     "消费电子与家电",
-    "家居与办公用品",
-    "服装鞋帽与箱包",
-    "食品饮料与日用消费品",
-    "汽车、交通工具与配件",
-    "工业设备与机械",
-    "医疗与健康用品",
-    "体育、户外与文娱用品",
-    "其他实体商品",
+    "运动、户外、玩具与宠物用品",
+    "汽车、摩托车与配件",
+    "办公设备与用品",
+    "医疗器械与专业设备",
+    "机械设备与工业工具",
+    "电子元器件与工业零部件",
+    "原材料、化工与能源",
+    "建筑材料与工程物资",
+    "其他实物商品",
   ],
-  "虚拟商品": [
-    "软件许可与数字工具",
-    "数字内容与媒体",
-    "图片、音视频与设计素材",
+  "数字产品": [
+    "个人软件与应用",
     "电子书、文档与模板",
+    "图片、音频、视频与设计素材",
     "游戏内容与虚拟物品",
     "在线课程与知识产品",
     "域名、网站与数字资产",
-    "其他虚拟商品",
+    "企业软件与 SaaS 产品",
+    "数据集、API 与数据产品",
+    "其他数字产品",
   ],
   "线上服务": [
-    "软件开发与 IT 技术",
-    "网站运维与云服务",
+    "在线教育、培训与个人辅导",
+    "写作、翻译与内容编辑",
+    "个人设计与创意服务",
+    "个人 IT 与技术支持",
+    "软件开发与系统集成",
     "数据处理、分析与 AI 服务",
-    "设计、视频与内容制作",
-    "营销、广告与媒体运营",
-    "翻译、写作与文案",
-    "商业、法律与财税咨询",
-    "在线教育与培训",
-    "远程客服与行政支持",
+    "企业设计与创意制作",
+    "营销、广告与电商运营",
+    "商业、管理与专业咨询",
+    "远程客服、行政与运营支持",
     "其他线上服务",
   ],
   "线下服务": [
-    "安装、维修与设备维护",
+    "家政、保洁与日常生活服务",
+    "搬家、配送与个人物流服务",
+    "汽车维修与保养",
+    "家居安装、维修与维护",
+    "摄影、活动与现场服务",
     "物流、运输与仓储",
-    "建筑、装修与工程施工",
-    "保洁、家政与物业服务",
-    "现场技术支持、检测与验收",
-    "人力、劳务与临时用工",
-    "餐饮、活动与会展服务",
+    "建筑施工、装修与工程服务",
+    "工业设备安装、维修与维护",
+    "检测、检验与现场技术服务",
+    "劳务、临时用工与专业人员服务",
+    "会展与商业活动执行",
     "其他线下服务",
   ],
-  "原材料与供应": [
-    "综合原材料",
-    "金属与矿产原料",
-    "化工、塑料与橡胶原料",
-    "木材、纸张与包装材料",
-    "纺织、皮革与辅料",
-    "建筑与装饰材料",
-    "农业原料、农资与饲料",
-    "电子元器件与工业零部件",
-    "生产加工与 OEM/ODM",
-    "批发渠道与长期供货",
-    "其他原材料与供应",
+  "其他": [
+    "其他商品",
+    "其他服务",
+    "暂无法归类",
   ],
 } as const;
 
@@ -65,10 +68,49 @@ type CategoryGroupValues = (typeof listingCategoryGroups)[ListingCategoryGroup][
 export const listingCategoryGroupNames = Object.keys(listingCategoryGroups) as ListingCategoryGroup[];
 export const listingCategories = Object.values(listingCategoryGroups).flat() as [CategoryGroupValues, ...CategoryGroupValues[]];
 
+// Historical category values are still accepted when editing old listings.
+// They are not offered for new listings, but remain filterable and visible.
+export const legacyListingCategories = [
+  "工业与制造",
+  "原材料",
+  "机械设备",
+  "电子与零部件",
+  "物流与仓储",
+  "建筑与工程",
+  "农业与食品",
+  "软件与数字服务",
+  "专业服务",
+  "其他",
+] as const;
+
+type LegacyListingCategory = (typeof legacyListingCategories)[number];
+type ListingCategory = CategoryGroupValues | LegacyListingCategory;
+
+export const allListingCategories = [
+  ...listingCategories,
+  ...legacyListingCategories,
+] as [ListingCategory, ...ListingCategory[]];
+
+export const listingCategoryFilterGroups: Record<ListingCategoryGroup, readonly string[]> = {
+  ...listingCategoryGroups,
+  "其他": [...listingCategoryGroups["其他"], ...legacyListingCategories],
+};
+
 export function getListingCategoryGroup(category: string): ListingCategoryGroup | undefined {
-  return listingCategoryGroupNames.find((group) =>
-    (listingCategoryGroups[group] as readonly string[]).includes(category)
+  const group = listingCategoryGroupNames.find((name) =>
+    (listingCategoryGroups[name] as readonly string[]).includes(category)
   );
+  if (group) return group;
+  return category ? "其他" : undefined;
+}
+
+export function formatListingCategory(category: string): string {
+  const group = getListingCategoryGroup(category);
+  if (!group) return category;
+  if (legacyListingCategories.includes(category as LegacyListingCategory)) {
+    return `其他 · 历史分类：${category}`;
+  }
+  return `${group} · ${category}`;
 }
 
 export function isListingCategoryGroup(value: string): value is ListingCategoryGroup {
@@ -96,7 +138,7 @@ export const createListingSchema = z.object({
   kind: z.enum(listingKinds),
   title: z.string().trim().min(5).max(100),
   description: z.string().trim().min(20).max(5000),
-  category: z.enum(listingCategories),
+  category: z.enum(allListingCategories),
   location: optionalText(120),
   quantity: optionalText(80),
   unit: optionalText(30),
