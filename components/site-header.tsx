@@ -1,12 +1,23 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useSession } from "@/lib/auth-client";
 import { SignOutButton } from "@/components/sign-out-button";
 
 export function SiteHeader() {
-  const { data: session, isPending, isRefetching, error } = useSession();
+  const { data: session, isPending, isRefetching } = useSession();
   const isInitialPending = isPending && !isRefetching;
+  const [initialCheckTimedOut, setInitialCheckTimedOut] = useState(false);
+
+  useEffect(() => {
+    setInitialCheckTimedOut(false);
+    if (!isInitialPending) return;
+    const timer = window.setTimeout(() => setInitialCheckTimedOut(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [isInitialPending]);
+
+  const showInitialPending = isInitialPending && !initialCheckTimedOut;
   const user = session?.user;
   const accountLabel = user
     ? user.name?.trim() ||
@@ -25,7 +36,7 @@ export function SiteHeader() {
           <Link href="/publish" className="whitespace-nowrap transition-colors hover:text-primary">发布信息</Link>
           <Link href="/history" className="whitespace-nowrap transition-colors hover:text-primary">链上记录</Link>
           <Link href="/messages" className="whitespace-nowrap transition-colors hover:text-primary">站内消息</Link>
-          {isInitialPending ? (
+          {showInitialPending ? (
             <span className="text-xs text-muted-foreground" aria-live="polite">正在读取登录状态…</span>
           ) : user ? (
             <>
