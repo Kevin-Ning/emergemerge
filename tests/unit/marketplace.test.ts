@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { createListingCommentSchema, createListingSchema, listingCategories } from "@/lib/marketplace";
+import {
+  createListingCommentSchema,
+  createListingSchema,
+  formatListingCategory,
+  getListingCategoryGroup,
+  legacyListingCategories,
+  listingCategories,
+  listingCategoryGroupNames,
+  listingCategoryGroups,
+} from "@/lib/marketplace";
 
 const validListing = {
   kind: "supply",
   title: "Industrial stainless steel fasteners",
   description: "Available in standard sizes. Please contact us for a detailed quotation.",
-  category: "工业与制造",
+  category: "机械设备与工业工具",
   priceType: "quote",
   currency: "USD",
 };
@@ -39,8 +48,26 @@ describe("marketplace listing validation", () => {
     expect(createListingSchema.safeParse({ ...validListing, description: "short" }).success).toBe(false);
   });
 
-  it("exports a non-empty category set for the UI", () => {
+  it("exports the approved five-level category structure in order", () => {
+    expect(listingCategoryGroupNames).toEqual(["实体商品", "数字产品", "线上服务", "线下服务", "其他"]);
+    expect(listingCategoryGroups["实体商品"][0]).toBe("日用消费品");
+    expect(listingCategoryGroups["数字产品"][0]).toBe("个人软件与应用");
+    expect(listingCategoryGroups["线上服务"][0]).toBe("在线教育、培训与个人辅导");
+    expect(listingCategoryGroups["线下服务"][0]).toBe("家政、保洁与日常生活服务");
     expect(listingCategories.length).toBeGreaterThan(0);
+  });
+
+  it("keeps historical categories valid for editing existing listings", () => {
+    expect(legacyListingCategories).toContain("工业与制造");
+    expect(createListingSchema.parse({ ...validListing, category: "工业与制造" }).category).toBe("工业与制造");
+    expect(getListingCategoryGroup("工业与制造")).toBe("其他");
+    expect(formatListingCategory("工业与制造")).toBe("其他 · 历史分类：工业与制造");
+  });
+
+  it("validates fixed prices with up to two decimal places", () => {
+    expect(createListingSchema.safeParse({ ...validListing, priceType: "fixed", priceAmount: "120.50" }).success).toBe(true);
+    expect(createListingSchema.safeParse({ ...validListing, priceType: "fixed", priceAmount: "120.999" }).success).toBe(false);
+    expect(createListingSchema.safeParse({ ...validListing, priceType: "fixed", priceAmount: "abc" }).success).toBe(false);
   });
 });
 
