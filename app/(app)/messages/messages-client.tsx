@@ -44,7 +44,10 @@ export function MessagesClient() {
   const refreshing = useRef(false);
   const messagesRef = useRef<MessageItem[]>([]);
   const messagesContainerRef = useRef<HTMLDivElement | null>(null);
-  messagesRef.current = messages;
+
+  useEffect(() => {
+    messagesRef.current = messages;
+  }, [messages]);
 
   const loadConversations = useCallback(async () => {
     const response = await fetch("/api/messages", { cache: "no-store" });
