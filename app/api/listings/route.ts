@@ -29,7 +29,10 @@ export async function GET(request: Request) {
       owner: owner && !owner.deletedAt ? { id: owner.id, username: owner.username, name: owner.name } : null,
     };
   }));
-  return NextResponse.json({ items: items.filter((item) => item.owner), page, hasMore: rows.length === 20 });
+  return NextResponse.json(
+    { items: items.filter((item) => item.owner), page, hasMore: rows.length === 20 },
+    { headers: { "Cache-Control": "public, max-age=15, s-maxage=30, stale-while-revalidate=60" } },
+  );
 }
 
 export async function POST(request: Request) {
