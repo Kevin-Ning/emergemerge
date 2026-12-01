@@ -131,7 +131,7 @@ export function MessagesClient() {
       }
     };
 
-    const timer = window.setInterval(() => void refresh(), 15000);
+    const timer = window.setInterval(() => void refresh(), 30000);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       window.clearInterval(timer);
