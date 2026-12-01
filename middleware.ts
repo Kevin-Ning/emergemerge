@@ -5,7 +5,17 @@ const REDIRECTS: Record<string, string> = {
   // "/old-path": "/new-path",
 };
 
-const APP_PREFIXES = ["/dashboard", "/settings", "/sign-in", "/sign-up", "/reset"];
+const APP_PREFIXES = [
+  "/dashboard",
+  "/settings",
+  "/sign-in",
+  "/sign-up",
+  "/reset",
+  "/publish",
+  "/messages",
+  "/favorites",
+  "/my-listings",
+];
 
 export function middleware(req: NextRequest) {
   const { pathname } = req.nextUrl;
@@ -13,7 +23,7 @@ export function middleware(req: NextRequest) {
   const dest = REDIRECTS[pathname];
   if (dest) return NextResponse.redirect(new URL(dest, req.url), 301);
 
-  const isApp = APP_PREFIXES.some((p) => pathname.startsWith(p));
+  const isApp = APP_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
   const isPreview = String(process.env.NEXT_PUBLIC_IS_PREVIEW) === "true";
 
   const res = NextResponse.next();
@@ -35,6 +45,22 @@ export function middleware(req: NextRequest) {
   return res;
 }
 
+// Only routes that need per-request handling pass through middleware.
+// Public, pre-renderable marketing pages use Cloudflare Static Assets and
+// receive their fixed security headers from public/_headers instead.
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+  matcher: [
+    "/dashboard/:path*",
+    "/settings/:path*",
+    "/sign-in",
+    "/sign-up",
+    "/reset/:path*",
+    "/publish/:path*",
+    "/messages/:path*",
+    "/favorites/:path*",
+    "/my-listings/:path*",
+    // Listing detail pages are database-backed; keep their CSP middleware.
+    // The public /listings index itself remains eligible for static delivery.
+    "/listings/:path+",
+  ],
 };

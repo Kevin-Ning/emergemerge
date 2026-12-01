@@ -1,28 +1,44 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import Link from "next/link";
 import { useSession } from "@/lib/auth-client";
 import { SignOutButton } from "@/components/sign-out-button";
 
-export function SiteHeader() {
-  const { data: session, isPending, isRefetching } = useSession();
-  const isInitialPending = isPending && !isRefetching;
-  const [initialCheckTimedOut, setInitialCheckTimedOut] = useState(false);
-
-  useEffect(() => {
-    if (!isInitialPending) return;
-    const timer = window.setTimeout(() => setInitialCheckTimedOut(true), 2500);
-    return () => window.clearTimeout(timer);
-  }, [isInitialPending]);
-
-  const showInitialPending = isInitialPending && !initialCheckTimedOut;
+function AccountStatus() {
+  const { data: session, isPending } = useSession();
   const user = session?.user;
   const accountLabel = user
     ? user.name?.trim() ||
       (user.email?.endsWith("@accounts.emergemerge.invalid") ? "个人中心" : user.email) ||
       "个人中心"
     : null;
+
+  if (isPending) {
+    return <span className="text-xs text-muted-foreground" aria-live="polite">正在读取登录状态…</span>;
+  }
+
+  if (user) {
+    return (
+      <div className="flex flex-wrap items-center gap-3">
+        <Link href="/dashboard" className="max-w-32 truncate font-medium text-foreground transition-colors hover:text-primary sm:max-w-48" title={accountLabel ?? undefined}>
+          {accountLabel}
+        </Link>
+        <SignOutButton />
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex items-center gap-3">
+      <Link href="/sign-in" className="whitespace-nowrap transition-colors hover:text-primary">登录</Link>
+      <Link href="/sign-up" className="whitespace-nowrap rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground transition-opacity hover:opacity-90">注册</Link>
+    </div>
+  );
+}
+
+export function SiteHeader() {
+  const [accountOpen, setAccountOpen] = useState(false);
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
@@ -35,21 +51,15 @@ export function SiteHeader() {
           <Link href="/publish" className="whitespace-nowrap transition-colors hover:text-primary">发布信息</Link>
           <Link href="/history" className="whitespace-nowrap transition-colors hover:text-primary">链上记录</Link>
           <Link href="/messages" className="whitespace-nowrap transition-colors hover:text-primary">站内消息</Link>
-          {showInitialPending ? (
-            <span className="text-xs text-muted-foreground" aria-live="polite">正在读取登录状态…</span>
-          ) : user ? (
-            <>
-              <Link href="/dashboard" className="max-w-32 truncate font-medium text-foreground transition-colors hover:text-primary sm:max-w-48" title={accountLabel ?? undefined}>
-                {accountLabel}
-              </Link>
-              <SignOutButton />
-            </>
-          ) : (
-            <>
-              <Link href="/sign-in" className="whitespace-nowrap transition-colors hover:text-primary">登录</Link>
-              <Link href="/sign-up" className="whitespace-nowrap rounded-md bg-primary px-3 py-2 font-medium text-primary-foreground transition-opacity hover:opacity-90">注册</Link>
-            </>
-          )}
+          <button
+            type="button"
+            aria-expanded={accountOpen}
+            onClick={() => setAccountOpen((open) => !open)}
+            className="whitespace-nowrap rounded-md border px-3 py-2 text-sm font-medium transition-colors hover:bg-muted"
+          >
+            {accountOpen ? "收起账户" : "账户"}
+          </button>
+          {accountOpen && <AccountStatus />}
         </div>
       </nav>
     </header>

@@ -85,7 +85,7 @@ export function ListingsClient() {
     if (nextQuery.trim()) params.set("q", nextQuery.trim());
     try {
       const payload = await readJson<{ items: ListingItem[]; hasMore: boolean }>(
-        await fetch(`/api/listings?${params.toString()}`, { cache: "no-store" })
+        await fetch(`/api/listings?${params.toString()}`, { cache: "default" })
       );
       setItems((current) => nextPage === 1 ? payload.items : [...current, ...payload.items]);
       setHasMore(payload.hasMore);
@@ -108,7 +108,7 @@ export function ListingsClient() {
     if (initialCategory) params.set("category", initialCategory);
     else if (initialCategoryGroup && isListingCategoryGroup(initialCategoryGroup)) params.set("categoryGroup", initialCategoryGroup);
     if (initialQuery) params.set("q", initialQuery.slice(0, 100));
-    fetch(`/api/listings?${params.toString()}`, { cache: "no-store" })
+    fetch(`/api/listings?${params.toString()}`, { cache: "default" })
       .then(readJson<{ items: ListingItem[]; hasMore: boolean }>)
       .then((payload) => {
         if (!active) return;
