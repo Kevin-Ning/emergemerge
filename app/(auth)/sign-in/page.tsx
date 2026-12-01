@@ -13,7 +13,6 @@ export default function SignInPage() {
   const [token, setToken] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
-  const [googleLoading, setGoogleLoading] = useState(false);
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -30,22 +29,8 @@ export default function SignInPage() {
     }
   }
 
-  async function onGoogleSignIn() {
-    setErr(null);
-    setGoogleLoading(true);
-    try {
-      const result = await signIn.social({
-        provider: "google",
-        callbackURL: "/dashboard",
-      });
-      if (result?.error) {
-        setErr(result.error.message ?? "Google 登录失败");
-        setGoogleLoading(false);
-      }
-    } catch {
-      setErr("暂时无法使用 Google 登录，请稍后重试。");
-      setGoogleLoading(false);
-    }
+  function onGoogleSignIn() {
+    setErr("Google 登录暂不可用，敬请期待。");
   }
 
   return (
@@ -69,8 +54,7 @@ export default function SignInPage() {
       <button
         type="button"
         onClick={onGoogleSignIn}
-        disabled={googleLoading}
-        className="flex h-10 w-full items-center justify-center gap-2 rounded-md border bg-background text-sm transition-colors hover:bg-muted/50 disabled:opacity-50"
+        className="flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-md border bg-muted/40 text-sm text-muted-foreground transition-colors hover:bg-muted/60"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4">
           <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.09-1.92 3.27-4.75 3.27-8.1Z" />
@@ -78,7 +62,7 @@ export default function SignInPage() {
           <path fill="#FBBC05" d="M5.85 14.1A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.43.35-2.1V7.06H2.16A11 11 0 0 0 1 12c0 1.78.43 3.46 1.16 4.94l3.69-2.84Z" />
           <path fill="#EA4335" d="M12 5.37c1.62 0 3.06.56 4.2 1.66l3.15-3.15C17.45 2.15 14.96 1 12 1A11 11 0 0 0 2.16 7.06L5.85 9.9C6.72 7.3 9.14 5.37 12 5.37Z" />
         </svg>
-        {googleLoading ? "正在跳转到 Google…" : "使用 Google 账号登录"}
+        使用 Google 账号登录（暂不可用）
       </button>
       {err && <p role="alert" className="text-sm text-destructive">{err}</p>}
       <p className="text-center text-sm text-muted-foreground">

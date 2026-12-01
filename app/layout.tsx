@@ -7,6 +7,9 @@ import { env } from "@/lib/env";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
 
+// Temporarily hide the cookie analytics consent prompt; set to true to show it again.
+const SHOW_COOKIE_CONSENT_BANNER = false;
+
 const APP_URL = env.NEXT_PUBLIC_APP_URL;
 const APP_NAME = env.NEXT_PUBLIC_APP_NAME;
 
@@ -41,7 +44,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <ThemeProvider>
           <SiteHeader />
           {children}
-          <ConsentBanner />
+          {SHOW_COOKIE_CONSENT_BANNER && <ConsentBanner />}
           <Analytics />
           <OrganizationJsonLd />
           <WebSiteJsonLd />
